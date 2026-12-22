@@ -203,3 +203,10 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .past__date { font-size: 0.85rem; color: var(--teal-deep); font-weight: 700; }
 .past__item h3 { color: var(--sea-deep); font-size: 1.25rem; margin: 0.1rem 0 0.5rem; }
 .umi__source { margin-top: 0.8rem; font-size: 0.78rem; color: var(--muted); }
+
+/* ===== 海で遊ぶ前に ===== */
+.rules { margin-top: 1.2rem; padding: 1rem 1.2rem; border-left: 4px solid var(--sun); background: #fff7f3; border-radius: 12px; }
+.rules h3 { font-size: 1rem; color: var(--sun); margin-bottom: 0.3rem; }
+.rules p { font-size: 0.9rem; }
+.rules ul { margin: 0.4rem 0 0 1.2rem; list-style: disc; font-size: 0.92rem; }
+.rules a { color: var(--teal-deep); font-weight: 700; }

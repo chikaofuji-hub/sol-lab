@@ -5,7 +5,16 @@
 // スプレッドシートを「ウェブに公開」（CSV）にしたら、そのURLを下の SHEET_CSV_URL に入れてください。
 const SHEET_CSV_URL = "";
 
+// 毎年の「海面利用の協議結果」（新島村のホームページ）のURLと、リンクに出す名前。
+// 新しい年の結果が出たら、ここを書き換えてください。空のときは表示されません。
+const RULES_URL = "";
+const RULES_LABEL = "今年の海面利用の協議結果（新島村）";
+
 (function () {
+  if (RULES_URL) {
+    const li = document.getElementById("rules-yearly");
+    if (li) { const a = li.querySelector("a"); a.href = RULES_URL; a.textContent = RULES_LABEL; li.hidden = false; }
+  }
   const set = (id, v) => { const e = document.getElementById("umi-" + id); if (e && v) e.textContent = v; };
 
   // 簡単なCSVの読み取り（ダブルクォート対応）
@@ -28,6 +37,7 @@ const SHEET_CSV_URL = "";
     return rows.filter(r => r.some(x => x.trim() !== ""));
   };
 
+  if (!document.getElementById("umi-date")) return;
   fetch("umi.json", { cache: "no-store" })
     .then(r => (r.ok ? r.json() : {}))
     .then(d => {
