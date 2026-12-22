@@ -235,3 +235,9 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
 /* 囲みのお知らせ */
 .note-box { background: var(--sea-light); border-radius: 12px; padding: 0.7rem 1rem; font-weight: 700; color: var(--teal-deep); }
+
+/* Instagramのカード */
+.insta { display: flex; justify-content: center; }
+.insta .instagram-media { width: 100% !important; max-width: 420px !important; min-width: 260px !important; margin: 0 !important; }
+.insta blockquote.instagram-media { background: var(--sea-light); border-radius: 16px; padding: 1.2rem; text-align: center; }
+.insta blockquote a { color: var(--teal-deep); font-weight: 700; }
