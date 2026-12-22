@@ -218,3 +218,7 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .past__item > .past__body:only-child,
 .umi__box > .umi__body:only-child { grid-column: 1 / -1; }
 .feature__inner:has(> .feature__text:only-child) { grid-template-columns: 1fr; text-align: center; max-width: 720px; }
+
+/* 行き方の写真 */
+.access__photo { max-width: 620px; margin: 0 auto 1.4rem; }
+.photo-slot--wide { aspect-ratio: 16 / 9; }
