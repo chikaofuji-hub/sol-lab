@@ -2,6 +2,8 @@
 
 - 天気・波: 気象庁 天気予報（東京都）の「伊豆諸島北部」の今日の天気と波の予報
 - 水温: 気象庁 日本沿岸域の海面水温「伊豆諸島北部沿岸」（area307）の最新の日の値
+- 英語のページ用に、天気と波を英語に直したもの（weather_en, wave_en）と英語の日付（updated_en）も書きます。
+  知らないことばが入っていて英語にできないときは書きません（英語のページには日本語のまま出ます）。
 取れなかった項目は書きません（ページには「—」のまま出ます）。
 """
 import json
@@ -42,6 +44,65 @@ def forecast():
     return weather, wave
 
 
+# 気象庁の天気のことば → 英語（よく出る言い方だけ。ほかのことばが入っていたら英語にしない）
+SKY = {"晴れ": "sunny", "くもり": "cloudy", "雨": "rain", "雪": "snow", "みぞれ": "sleet",
+       "大雨": "heavy rain", "雷雨": "thunderstorms", "霧": "fog"}
+WHEN = {"朝": "in the morning", "昼前": "in the late morning", "昼頃": "around noon",
+        "昼過ぎ": "in the afternoon", "夕方": "in the evening", "夜": "at night",
+        "夜のはじめ頃": "in the early evening", "夜遅く": "late at night",
+        "明け方": "early in the morning", "未明": "before dawn", "日中": "during the day"}
+SKIP = {"から", "で", "を伴い", "を伴う", "激しく", "降る", "では", "は", "ところ", "強く"}
+
+
+def weather_en(text):
+    parts, how, when, local = [], None, None, False
+    for t in text.split():
+        if t in SKY or t == "雷":
+            word = "thunder" if t == "雷" else SKY[t]
+            if not parts:
+                phrase = word
+            elif local:
+                phrase = f"{word} in places"
+            elif t == "雷":
+                phrase = "with thunder"
+            elif how == "時々":
+                phrase = f"{word} at times"
+            elif how == "一時":
+                phrase = f"{word} for a while"
+            elif how in ("後", "のち"):
+                phrase = f"{word} later"
+            else:
+                phrase = word
+            if when and not local:
+                phrase = f"{word} {when}"
+            parts.append(phrase)
+            how = when = None
+        elif t in ("時々", "一時", "後", "のち"):
+            how = t
+        elif t in WHEN:
+            when = WHEN[t]
+        elif t == "所により":
+            local = True
+        elif t in SKIP:
+            continue
+        else:
+            return None
+    if not parts:
+        return None
+    s = ", ".join(dict.fromkeys(parts))
+    return s[:1].upper() + s[1:]
+
+
+def wave_en(text):
+    import re
+    s = text.replace("メートル", " m").replace("うねりを伴う", ", with swell")
+    s = s.replace("後", ", then ").replace("時々", ", occasionally ").replace("一時", ", at times ")
+    s = re.sub(r"\s+", " ", s).replace(" ,", ",").strip(" ,")
+    if re.search(r"[^\x00-\x7f]", s):
+        return None
+    return s
+
+
 def water_temp():
     lines = [l for l in get(SST_URL).splitlines() if l.strip() and l[0].isdigit()]
     y, m, d, _area, _flag, temp = [x.strip() for x in lines[-1].split(",")]
@@ -54,8 +115,14 @@ def main():
         weather, w = forecast()
         if weather:
             out["weather"] = weather
+            en = weather_en(weather)
+            if en:
+                out["weather_en"] = en
         if w:
             out["wave"] = w
+            en = wave_en(w)
+            if en:
+                out["wave_en"] = en
     except Exception as e:  # noqa: BLE001
         print("forecast:", e, file=sys.stderr)
     try:
@@ -67,6 +134,7 @@ def main():
     now = datetime.now(JST)
     youbi = "月火水木金土日"[now.weekday()]
     out["updated"] = f"{now.month}月{now.day}日（{youbi}）"
+    out["updated_en"] = now.strftime("%a, %b ") + str(now.day)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     print(json.dumps(out, ensure_ascii=False))
