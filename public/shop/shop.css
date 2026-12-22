@@ -185,3 +185,13 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 /* ===== 環境のこと ===== */
 .eco__title { color: var(--sea-deep); font-size: 1.4rem; margin: 0.2rem 0 0.6rem; }
 .map__link { text-align: center; }
+
+/* ===== レンタルメニュー ===== */
+.menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
+@media (max-width: 720px) { .menu { grid-template-columns: 1fr; } }
+.menu__group { background: var(--sea-light); border-radius: 20px; padding: 1.2rem 1.4rem; }
+.menu__group h3 { color: var(--sea-deep); font-size: 1.1rem; margin-bottom: 0.4rem; }
+.menu__group dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px dashed rgba(11,79,108,0.15); }
+.menu__group dl div:last-child { border-bottom: none; }
+.menu__group dd { font-weight: 700; white-space: nowrap; color: var(--sea-deep); }
+.menu__note { font-size: 0.85rem; color: var(--muted); margin: 0.3rem 0; }
