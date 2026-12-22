@@ -5,7 +5,7 @@
 
 - logo.png … ロゴ（クリームソーダの絵。Googleドライブの「ロゴ修正9.png」から背景を透過したもの。PSDから大きく書き出したものに替えるとよりきれいになります）
 - トップ（index.html）: hero.jpg（いちばん上・横長）、gallery-top.jpg、gift.jpg、rental.jpg、space.jpg、shop.jpg
-- ギャラリー（gallery.html）: gallery-01.jpg 〜 gallery-04.jpg
+- ギャラリー（gallery.html）: gallery-01.jpg 〜 gallery-04.jpg、企画展の写真 exhibition-2026-osakana.jpg
 - お土産（gift.html）: gift-01.jpg 〜 gift-04.jpg
 - レンタル（rental.html）: rental-01.jpg
 - 環境のこと（eco.html）: eco-01.jpg 〜 eco-03.jpg
