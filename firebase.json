@@ -1,9 +1,18 @@
 {
   "hosting": {
     "public": "public",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/README.md"
+    ],
     "redirects": [
-      { "source": "/srevice.html", "destination": "/service.html", "type": 301 }
+      {
+        "source": "/srevice.html",
+        "destination": "/service.html",
+        "type": 301
+      }
     ]
   }
 }
