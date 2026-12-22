@@ -202,3 +202,4 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 @media (max-width: 720px) { .past__item { grid-template-columns: 1fr; } }
 .past__date { font-size: 0.85rem; color: var(--teal-deep); font-weight: 700; }
 .past__item h3 { color: var(--sea-deep); font-size: 1.25rem; margin: 0.1rem 0 0.5rem; }
+.umi__source { margin-top: 0.8rem; font-size: 0.78rem; color: var(--muted); }
