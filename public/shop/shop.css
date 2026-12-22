@@ -181,3 +181,7 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .umi__list dt { font-size: 0.8rem; color: var(--muted); }
 .umi__list dd { font-size: 1.15rem; font-weight: 700; color: var(--sea-deep); }
 .umi__comment { margin-top: 1rem; }
+
+/* ===== 環境のこと ===== */
+.eco__title { color: var(--sea-deep); font-size: 1.4rem; margin: 0.2rem 0 0.6rem; }
+.map__link { text-align: center; }
