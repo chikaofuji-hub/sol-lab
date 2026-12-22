@@ -229,3 +229,6 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
 /* ライフジャケットの注意 */
 .rules .rules__must { margin-top: 0.4rem; font-weight: 700; color: var(--sun); }
+
+/* セクションの見出しの下の一文 */
+.section__lead { text-align: center; max-width: 640px; margin: -0.6rem auto 1.6rem; color: var(--sea-deep); }
