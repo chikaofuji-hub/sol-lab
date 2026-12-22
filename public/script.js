@@ -23,19 +23,29 @@ $(function(){
 
 
 //scroll_effect
-$(window).scroll(function () {
-var scrollAnimationElm = document.querySelectorAll('.scroll_up');
-var scrollAnimationFunc = function () {
-  for (var i = 0; i < scrollAnimationElm.length; i++) {
-    var triggerMargin = 100;
-    if (window.innerHeight > scrollAnimationElm[i].getBoundingClientRect().top + triggerMargin) {
-      scrollAnimationElm[i].classList.add('on');
+// 画面に入った .scroll_up にクラス on を付けてふわっと表示する。
+// 最初の表示（スクロールなし）でも、見えている部分はすぐに出す。
+(function () {
+  var triggerMargin = 100;
+  var scrollAnimationFunc = function () {
+    var scrollAnimationElm = document.querySelectorAll('.scroll_up:not(.on)');
+    for (var i = 0; i < scrollAnimationElm.length; i++) {
+      if (window.innerHeight > scrollAnimationElm[i].getBoundingClientRect().top + triggerMargin) {
+        scrollAnimationElm[i].classList.add('on');
+      }
     }
+  };
+  window.addEventListener('scroll', scrollAnimationFunc, { passive: true });
+  window.addEventListener('resize', scrollAnimationFunc);
+  window.addEventListener('load', scrollAnimationFunc);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      requestAnimationFrame(scrollAnimationFunc);
+    });
+  } else {
+    requestAnimationFrame(scrollAnimationFunc);
   }
-}
-window.addEventListener('load', scrollAnimationFunc);
-window.addEventListener('scroll', scrollAnimationFunc);
-});
+})();
 
 
 
