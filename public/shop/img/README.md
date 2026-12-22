@@ -8,5 +8,6 @@
 - ギャラリー（gallery.html）: gallery-01.jpg 〜 gallery-04.jpg、企画展の写真 exhibition-2026-osakana.jpg
 - お土産（gift.html）: gift-01.jpg 〜 gift-04.jpg
 - レンタル（rental.html）: rental-01.jpg
+- 新島と海（niijima.html）: niijima-01.jpg、beach-maehama.jpg、beach-habushiura.jpg、beach-mamashita.jpg、niijima-snorkel.jpg（トップの niijima-top.jpg も）
 - 環境のこと（eco.html）: eco-01.jpg 〜 eco-03.jpg
 - シェアスペース（space.html）: space-01.jpg
