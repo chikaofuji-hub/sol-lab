@@ -15,6 +15,9 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    env:
+      # 鍵がまだ登録されていないときは、公開の手順を飛ばします（失敗のメールが届かないように）
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOL_LAB_SITE != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,6 +26,7 @@ jobs:
       - name: 気象庁から波と水温を取る
         run: python scripts/update_umi.py
       - name: Firebase Hosting に公開
+        if: env.HAS_KEY == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
