@@ -24,7 +24,7 @@ body {
     line-height: 1.9;
     overflow-x: clip;
 }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; }
 a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
@@ -38,7 +38,7 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
     backdrop-filter: blur(4px);
     border-bottom: 1px solid rgba(11,79,108,0.08);
 }
-.top__logo img { height: 56px; width: auto; }
+.top__logo img { height: 56px !important; width: auto; }
 .top__nav { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; font-size: 0.9rem; }
 .top__nav a { text-decoration: none; color: var(--sea-deep); font-weight: 500; padding: 0.3rem 0; }
 .top__nav a[aria-current="page"] { color: var(--teal-deep); border-bottom: 2px solid var(--teal); }
@@ -171,3 +171,13 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .footer { background: var(--sea-deep); color: #fff; text-align: center; padding: 2.2rem 1rem; font-size: 0.82rem; }
 .footer__name { font-size: 1.2rem; font-weight: 700; }
 .footer__links { margin: 0.4rem 0; }
+
+/* ===== 海のようす ===== */
+.umi__box { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; background: #fff; border-radius: 24px; padding: 1.4rem; box-shadow: 0 2px 10px rgba(11,79,108,0.06); }
+@media (max-width: 720px) { .umi__box { grid-template-columns: 1fr; } }
+.umi__date { font-weight: 700; color: var(--teal-deep); margin-bottom: 0.6rem; }
+.umi__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.umi__list div { background: var(--sea-light); border-radius: 14px; padding: 0.6rem 0.9rem; }
+.umi__list dt { font-size: 0.8rem; color: var(--muted); }
+.umi__list dd { font-size: 1.15rem; font-weight: 700; color: var(--sea-deep); }
+.umi__comment { margin-top: 1rem; }
