@@ -1,4 +1,5 @@
 # お店ページの「海のようす」（波・水温）を毎朝、気象庁のデータで更新してサイトを公開します。
+# main にページの変更が入ったときも、同じように公開します。
 # 必要な設定（Chikaさんが一度だけ）:
 #   リポジトリの Secrets に FIREBASE_SERVICE_ACCOUNT_SOL_LAB_SITE を登録
 name: shop umi update
@@ -8,6 +9,9 @@ on:
     - cron: "30 21 * * *"   # 日本時間 6:30（波の予報）
     - cron: "30 2 * * *"    # 日本時間 11:30（水温は11時ごろ更新）
   workflow_dispatch:
+  push:                     # main にページの変更が入ったときも公開する
+    branches: [main]
+    paths: ["public/**", "firebase.json"]
 
 permissions:
   contents: read
