@@ -2,8 +2,8 @@
 // ・日付・天気・波・水温: umi.json（毎朝、GitHubの自動処理が気象庁のデータから作ります）
 // ・透明度・ひとこと: Googleスプレッドシート「Sol 海のようす（Web掲載用）」のいちばん下の行
 //
-// スプレッドシートを「ウェブに公開」（CSV）にしたら、そのURLを下の SHEET_CSV_URL に入れてください。
-const SHEET_CSV_URL = "";
+// スプレッドシートは「リンクを知っている全員が閲覧可」になっているので、そのCSVを読みにいきます。
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1KUgm8roKWVTQeTlt8E11G4sXjCqrr2R2L3AL9cB-mzk/gviz/tq?tqx=out:csv&gid=0";
 
 // 毎年の「海面利用の協議結果」（新島村のホームページ）のURLと、リンクに出す名前。
 // 新しい年の結果が出たら、ここを書き換えてください。空のときは表示されません。
