@@ -211,3 +211,10 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .rules p { font-size: 0.9rem; }
 .rules ul { margin: 0.4rem 0 0 1.2rem; list-style: disc; font-size: 0.92rem; }
 .rules a { color: var(--teal-deep); font-weight: 700; }
+
+/* 写真がないときは文章を横いっぱいに */
+.about > .about__text:only-child,
+.feature__inner > .feature__text:only-child,
+.past__item > .past__body:only-child,
+.umi__box > .umi__body:only-child { grid-column: 1 / -1; }
+.feature__inner:has(> .feature__text:only-child) { grid-template-columns: 1fr; text-align: center; max-width: 720px; }
