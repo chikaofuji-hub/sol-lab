@@ -241,3 +241,12 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .insta .instagram-media { width: 100% !important; max-width: 420px !important; min-width: 260px !important; margin: 0 !important; }
 .insta blockquote.instagram-media { background: var(--sea-light); border-radius: 16px; padding: 1.2rem; text-align: center; }
 .insta blockquote a { color: var(--teal-deep); font-weight: 700; }
+
+/* お知らせ */
+.news__list { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 20px; padding: 0.6rem 1.4rem; box-shadow: 0 2px 10px rgba(11,79,108,0.06); }
+.news__list li { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; padding: 0.8rem 0; border-bottom: 1px dashed var(--sea-light); }
+.news__list li:last-child { border-bottom: none; }
+.news__date { color: var(--teal-deep); font-weight: 700; font-size: 0.88rem; min-width: 6.5em; }
+.news__text { flex: 1 1 14em; }
+.news__link { color: var(--sun); font-weight: 700; font-size: 0.88rem; }
+.menu dd small { font-size: 0.75em; margin-left: 0.15em; color: var(--sea-deep); opacity: 0.8; }

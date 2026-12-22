@@ -5,6 +5,8 @@
 //
 // スプレッドシートは「リンクを知っている全員が閲覧可」になっているので、そのCSVを読みにいきます。
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1KUgm8roKWVTQeTlt8E11G4sXjCqrr2R2L3AL9cB-mzk/gviz/tq?tqx=out:csv&gid=0";
+// 「お知らせ」シート（同じスプレッドシートの2枚目）。トップのお知らせ欄に新しい順に5件まで出します。
+const NEWS_CSV_URL = "https://docs.google.com/spreadsheets/d/1KUgm8roKWVTQeTlt8E11G4sXjCqrr2R2L3AL9cB-mzk/gviz/tq?tqx=out:csv&gid=1001";
 
 const SCRIPT_SRC = document.currentScript ? document.currentScript.src : location.href;
 
@@ -31,6 +33,37 @@ const SCRIPT_SRC = document.currentScript ? document.currentScript.src : locatio
     if (cell || row.length) { row.push(cell); rows.push(row); }
     return rows.filter(r => r.some(x => x.trim() !== ""));
   };
+
+  // ---- お知らせ（スプレッドシートの「お知らせ」シート: 日付・お知らせ・お知らせ（英語）・リンク） ----
+  const news = document.getElementById("news");
+  if (news && NEWS_CSV_URL) {
+    fetch(NEWS_CSV_URL, { cache: "no-store" })
+      .then(r => (r.ok ? r.text() : ""))
+      .then(t => {
+        const rows = parseCSV(t).slice(1) // 1行目は見出し
+          .map(r => r.map(x => (x || "").trim()))
+          .filter(r => (EN ? r[2] : r[1]));
+        if (!rows.length) return;
+        const list = document.getElementById("news-list");
+        rows.reverse().slice(0, 5).forEach(r => { // 下の行ほど新しい
+          const li = document.createElement("li");
+          const d = document.createElement("span");
+          d.className = "news__date"; d.textContent = r[0];
+          const body = document.createElement("span");
+          body.className = "news__text"; body.textContent = EN ? r[2] : r[1];
+          li.append(d, body);
+          if (/^https:\/\//.test(r[3] || "")) {
+            const a = document.createElement("a");
+            a.href = r[3]; a.target = "_blank"; a.rel = "noopener noreferrer";
+            a.className = "news__link"; a.textContent = EN ? "More" : "くわしく";
+            li.append(a);
+          }
+          list.append(li);
+        });
+        news.hidden = false;
+      })
+      .catch(() => {});
+  }
 
   if (!document.getElementById("umi-date")) return;
   fetch(new URL("umi.json", SCRIPT_SRC).href, { cache: "no-store" })
