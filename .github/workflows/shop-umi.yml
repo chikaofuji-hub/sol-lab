@@ -1,0 +1,35 @@
+# お店ページの「海のようす」（波・水温）を毎朝、気象庁のデータで更新してサイトを公開します。
+# 必要な設定（Chikaさんが一度だけ）:
+#   リポジトリの Secrets に FIREBASE_SERVICE_ACCOUNT_SOL_LAB_SITE を登録
+name: shop umi update
+
+on:
+  schedule:
+    - cron: "30 21 * * *"   # 日本時間 6:30（波の予報）
+    - cron: "30 2 * * *"    # 日本時間 11:30（水温は11時ごろ更新）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      # 鍵がまだ登録されていないときは、公開の手順を飛ばします（失敗のメールが届かないように）
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOL_LAB_SITE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 気象庁から波と水温を取る
+        run: python scripts/update_umi.py
+      - name: Firebase Hosting に公開
+        if: env.HAS_KEY == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOL_LAB_SITE }}
+          projectId: sol-lab-site
+          channelId: live
