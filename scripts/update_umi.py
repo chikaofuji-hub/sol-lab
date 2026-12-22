@@ -1,6 +1,6 @@
 """気象庁のデータから、お店ページの「海のようす」用の public/shop/umi.json を作ります。
 
-- 波: 気象庁 天気予報（東京都）の「伊豆諸島北部」の今日の波の予報
+- 天気・波: 気象庁 天気予報（東京都）の「伊豆諸島北部」の今日の天気と波の予報
 - 水温: 気象庁 日本沿岸域の海面水温「伊豆諸島北部沿岸」（area307）の最新の日の値
 取れなかった項目は書きません（ページには「—」のまま出ます）。
 """
@@ -23,14 +23,23 @@ def get(url):
         return r.read().decode("utf-8")
 
 
-def wave():
+def clean(text):
+    return unicodedata.normalize("NFKC", text).replace("\u3000", " ").strip()
+
+
+def forecast():
+    """伊豆諸島北部の今日の天気と波を返す。"""
     data = json.loads(get(FORECAST_URL))
+    weather = wave = None
     for ts in data[0]["timeSeries"]:
         for area in ts.get("areas", []):
-            if area.get("area", {}).get("name") == AREA_NAME and area.get("waves"):
-                text = unicodedata.normalize("NFKC", area["waves"][0]).replace(" ", "").replace("\u3000", "")
-                return text
-    return None
+            if area.get("area", {}).get("name") != AREA_NAME:
+                continue
+            if area.get("weathers") and not weather:
+                weather = clean(area["weathers"][0])
+            if area.get("waves") and not wave:
+                wave = clean(area["waves"][0]).replace(" ", "")
+    return weather, wave
 
 
 def water_temp():
@@ -42,11 +51,13 @@ def water_temp():
 def main():
     out = {}
     try:
-        w = wave()
+        weather, w = forecast()
+        if weather:
+            out["weather"] = weather
         if w:
             out["wave"] = w
     except Exception as e:  # noqa: BLE001
-        print("wave:", e, file=sys.stderr)
+        print("forecast:", e, file=sys.stderr)
     try:
         t, day = water_temp()
         out["water_temp"] = t
@@ -54,7 +65,8 @@ def main():
     except Exception as e:  # noqa: BLE001
         print("water_temp:", e, file=sys.stderr)
     now = datetime.now(JST)
-    out["updated"] = f"{now.month}月{now.day}日"
+    youbi = "月火水木金土日"[now.weekday()]
+    out["updated"] = f"{now.month}月{now.day}日（{youbi}）"
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     print(json.dumps(out, ensure_ascii=False))

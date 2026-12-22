@@ -1,6 +1,6 @@
 // トップページの「海のようす」を表示します。
-// ・波と水温: umi.json（毎朝、GitHubの自動処理が気象庁のデータから作ります）
-// ・天気・透明度・ひとこと: Googleスプレッドシート「Sol 海のようす（Web掲載用）」のいちばん下の行
+// ・日付・天気・波・水温: umi.json（毎朝、GitHubの自動処理が気象庁のデータから作ります）
+// ・透明度・ひとこと: Googleスプレッドシート「Sol 海のようす（Web掲載用）」のいちばん下の行
 //
 // スプレッドシートを「ウェブに公開」（CSV）にしたら、そのURLを下の SHEET_CSV_URL に入れてください。
 const SHEET_CSV_URL = "";
@@ -31,9 +31,10 @@ const SHEET_CSV_URL = "";
   fetch("umi.json", { cache: "no-store" })
     .then(r => (r.ok ? r.json() : {}))
     .then(d => {
+      set("weather", d.weather);
       set("wave", d.wave);
       if (d.water_temp) set("water_temp", d.water_temp + "℃");
-      if (d.updated) set("date", d.updated + " 更新");
+      if (d.updated) set("date", d.updated + " の海");
     })
     .catch(() => {});
 
@@ -44,9 +45,7 @@ const SHEET_CSV_URL = "";
       const rows = parseCSV(t);
       if (rows.length < 2) return;
       const last = rows[rows.length - 1]; // 1行目は見出し。いちばん下の行を使う
-      const [date, weather, visibility, comment] = last.map(x => (x || "").trim());
-      if (date) set("date", date + " の海");
-      set("weather", weather);
+      const [visibility, comment] = last.map(x => (x || "").trim());
       set("visibility", visibility);
       set("comment", comment);
     })
