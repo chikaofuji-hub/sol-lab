@@ -1,11 +1,11 @@
 # お店のページの写真
 
 ここに写真を置くと、ページの枠に入ります。ファイル名はこのとおりにしてください。
+置いたあと、各HTMLの該当する `<!-- <img ...> -->` のコメントを外します。
 
-- hero.jpg … いちばん上の大きな写真（海の写真がおすすめ・横長）
-- shop.jpg … 「お店のこと」の写真（外観か店内）
-- rental.jpg … レンタル道具
-- gift.jpg … お土産
-- gallery.jpg … ギャラリー
-
-置いたあと、index.html の該当する `<!-- <img ...> -->` のコメントを外します。
+- logo.png … ロゴ（Googleドライブの soltop.png から背景を透過したもの）
+- トップ（index.html）: hero.jpg（いちばん上・横長）、gallery-top.jpg、gift.jpg、rental.jpg、space.jpg、shop.jpg
+- ギャラリー（gallery.html）: gallery-01.jpg 〜 gallery-04.jpg
+- お土産（gift.html）: gift-01.jpg 〜 gift-04.jpg
+- レンタル（rental.html）: rental-01.jpg
+- シェアスペース（space.html）: space-01.jpg
