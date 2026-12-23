@@ -37,11 +37,21 @@ jobs:
         if: env.WIF_PROVIDER == ''
         run: echo "::warning::Workload Identity連携がまだ設定されていないので、公開を飛ばしました"
       - name: Google Cloud にログイン（鍵なし）
+        id: gauth
         if: env.WIF_PROVIDER != ''
         uses: google-github-actions/auth@v2
         with:
+          token_format: access_token
           workload_identity_provider: ${{ env.WIF_PROVIDER }}
           service_account: ${{ env.DEPLOY_SA }}
+      - name: Firebase Hosting にアクセスできるか確かめる
+        if: env.WIF_PROVIDER != ''
+        env:
+          TOKEN: ${{ steps.gauth.outputs.access_token }}
+        run: |
+          code=$(curl -s -o /tmp/sites.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" https://firebasehosting.googleapis.com/v1beta1/projects/sol-lab-site/sites)
+          echo "Hosting API: HTTP $code"
+          if [ "$code" != "200" ]; then grep -o '"message": *"[^"]*"' /tmp/sites.json || true; exit 1; fi
       - uses: actions/setup-node@v4
         if: env.WIF_PROVIDER != ''
         with:
