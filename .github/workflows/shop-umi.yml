@@ -3,7 +3,7 @@
 # 鍵ファイルは使いません（組織のポリシーで鍵が作れないため）。
 # GitHubのOIDCとGoogle CloudのWorkload Identity連携で、サービスアカウント
 # github-deploy@sol-lab-site.iam.gserviceaccount.com として公開します。
-# 連携の設定（Cloud Shellで一度だけ）が終わったら、下の WIF_PROVIDER に値を入れます。
+# 連携のプロバイダ名は下の WIF_PROVIDER（鍵ではないので公開してよい値）。
 name: shop umi update
 
 on:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Workload Identity連携のプロバイダ名。空のあいだは公開の手順を飛ばします。
-      WIF_PROVIDER: ""
+      WIF_PROVIDER: projects/474610066721/locations/global/workloadIdentityPools/github/providers/sol-lab
       DEPLOY_SA: github-deploy@sol-lab-site.iam.gserviceaccount.com
     steps:
       - uses: actions/checkout@v4
