@@ -4,6 +4,8 @@
 - 水温: 気象庁 日本沿岸域の海面水温「伊豆諸島北部沿岸」（area307）の最新の日の値
 - 英語のページ用に、天気と波を英語に直したもの（weather_en, wave_en）と英語の日付（updated_en）も書きます。
   知らないことばが入っていて英語にできないときは書きません（英語のページには日本語のまま出ます）。
+- 前日の値（yesterday）: 水温は海面水温の表のひとつ前の日の値。天気と波は、いま公開中の umi.json に
+  前の日の予報が入っていればそれを引き継ぎます（気象庁の予報データには前の日の分がないため）。
 取れなかった項目は書きません（ページには「—」のまま出ます）。
 """
 import json
@@ -16,6 +18,7 @@ FORECAST_URL = "https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json"
 SST_URL = "https://ds.data.jma.go.jp/gmd/kaiyou/data/db/kaikyo/series/engan/txt/area307.txt"
 AREA_NAME = "伊豆諸島北部"
 OUT = "public/shop/umi.json"
+PUBLISHED_URL = "https://sol-lab.jp/shop/umi.json"  # いま公開中のもの（前日の予報を引き継ぐため）
 JST = timezone(timedelta(hours=9))
 
 
@@ -104,9 +107,33 @@ def wave_en(text):
 
 
 def water_temp():
+    """最新の日と、そのひとつ前の日の水温を返す: [(温度, "M月D日", "YYYY-MM-DD"), ...]"""
     lines = [l for l in get(SST_URL).splitlines() if l.strip() and l[0].isdigit()]
-    y, m, d, _area, _flag, temp = [x.strip() for x in lines[-1].split(",")]
-    return f"{float(temp):.1f}", f"{int(m)}月{int(d)}日"
+    out = []
+    for line in lines[-2:][::-1]:
+        y, m, d, _area, _flag, temp = [x.strip() for x in line.split(",")]
+        out.append((f"{float(temp):.1f}", f"{int(m)}月{int(d)}日", f"{int(y):04d}-{int(m):02d}-{int(d):02d}"))
+    return out
+
+
+def previous_forecast(today):
+    """公開中の umi.json から、前の日（today の前日）の天気と波を返す。"""
+    yday = (datetime.fromisoformat(today) - timedelta(days=1)).date().isoformat()
+    try:
+        prev = json.loads(get(PUBLISHED_URL))
+    except Exception as e:  # noqa: BLE001
+        print("previous:", e, file=sys.stderr)
+        return {}
+    if prev.get("date") == yday:  # 前の日に作ったもの → その日の予報が前日の分
+        src = prev
+    elif prev.get("date") == today:  # 今日すでに作ったもの → その前日の分を引き継ぐ
+        src = prev.get("yesterday") or {}
+    else:
+        return {}
+    if src.get("date") != yday:
+        return {}
+    keys = ("weather", "weather_en", "wave", "wave_en")
+    return {"date": yday, **{k: src[k] for k in keys if src.get(k)}}
 
 
 def main():
@@ -125,13 +152,22 @@ def main():
                 out["wave_en"] = en
     except Exception as e:  # noqa: BLE001
         print("forecast:", e, file=sys.stderr)
+    now = datetime.now(JST)
+    today = now.date().isoformat()
+    out["date"] = today
+    yesterday = previous_forecast(today)
     try:
-        t, day = water_temp()
+        temps = water_temp()
+        t, day, _iso = temps[0]
         out["water_temp"] = t
         out["water_temp_date"] = day
+        if len(temps) > 1:
+            out["water_temp_prev"] = temps[1][0]
+            out["water_temp_prev_date"] = temps[1][2]
     except Exception as e:  # noqa: BLE001
         print("water_temp:", e, file=sys.stderr)
-    now = datetime.now(JST)
+    if len(yesterday) > 1:
+        out["yesterday"] = yesterday
     youbi = "月火水木金土日"[now.weekday()]
     out["updated"] = f"{now.month}月{now.day}日（{youbi}）"
     out["updated_en"] = now.strftime("%a, %b ") + str(now.day)

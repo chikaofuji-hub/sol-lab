@@ -65,6 +65,22 @@ const SCRIPT_SRC = document.currentScript ? document.currentScript.src : locatio
       .catch(() => {});
   }
 
+  // 前日の値を、同じ枠の下に小さく出す（例: 前日（12月21日）20.8℃）
+  const fmtDate = (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) return "";
+    const mo = +m[2], da = +m[3];
+    return EN ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][mo - 1] + " " + da : mo + "月" + da + "日";
+  };
+  const prev = (id, iso, v) => {
+    const dd = document.getElementById("umi-" + id);
+    if (!dd || !v || !fmtDate(iso)) return;
+    const p = document.createElement("dd");
+    p.className = "umi__prev";
+    p.textContent = EN ? "Previous day (" + fmtDate(iso) + "): " + v : "前日（" + fmtDate(iso) + "）" + v;
+    dd.after(p);
+  };
+
   if (!document.getElementById("umi-date")) return;
   fetch(new URL("umi.json", SCRIPT_SRC).href, { cache: "no-store" })
     .then(r => (r.ok ? r.json() : {}))
@@ -80,6 +96,10 @@ const SCRIPT_SRC = document.currentScript ? document.currentScript.src : locatio
         if (d.water_temp) set("water_temp", d.water_temp + "℃");
         if (d.updated) set("date", d.updated + " の海");
       }
+      const y = d.yesterday || {};
+      prev("weather", y.date, EN ? (y.weather_en || y.weather) : y.weather);
+      prev("wave", y.date, EN ? (y.wave_en || y.wave) : y.wave);
+      if (d.water_temp_prev) prev("water_temp", d.water_temp_prev_date, d.water_temp_prev + (EN ? " °C" : "℃"));
     })
     .catch(() => {});
 
