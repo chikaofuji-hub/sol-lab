@@ -1,7 +1,9 @@
 # お店ページの「海のようす」（波・水温）を毎朝、気象庁のデータで更新してサイトを公開します。
 # main にページの変更が入ったときも、同じように公開します。
-# 必要な設定（Chikaさんが一度だけ）:
-#   リポジトリの Secrets に FIREBASE_SERVICE_ACCOUNT_SOL_LAB_SITE を登録
+# 鍵ファイルは使いません（組織のポリシーで鍵が作れないため）。
+# GitHubのOIDCとGoogle CloudのWorkload Identity連携で、サービスアカウント
+# github-deploy@sol-lab-site.iam.gserviceaccount.com として公開します。
+# 連携の設定（Cloud Shellで一度だけ）が終わったら、下の WIF_PROVIDER に値を入れます。
 name: shop umi update
 
 on:
@@ -15,13 +17,15 @@ on:
 
 permissions:
   contents: read
+  id-token: write   # GitHubのOIDCトークンでGoogle Cloudにログインするため
 
 jobs:
   update:
     runs-on: ubuntu-latest
     env:
-      # 鍵がまだ登録されていないときは、公開の手順を飛ばします（失敗のメールが届かないように）
-      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOL_LAB_SITE != '' }}
+      # Workload Identity連携のプロバイダ名。空のあいだは公開の手順を飛ばします。
+      WIF_PROVIDER: ""
+      DEPLOY_SA: github-deploy@sol-lab-site.iam.gserviceaccount.com
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,11 +33,19 @@ jobs:
           python-version: "3.12"
       - name: 気象庁から波と水温を取る
         run: python scripts/update_umi.py
-      - name: Firebase Hosting に公開
-        if: env.HAS_KEY == 'true'
-        uses: FirebaseExtended/action-hosting-deploy@v0
+      - name: 公開の設定がまだのときの知らせ
+        if: env.WIF_PROVIDER == ''
+        run: echo "::warning::Workload Identity連携がまだ設定されていないので、公開を飛ばしました"
+      - name: Google Cloud にログイン（鍵なし）
+        if: env.WIF_PROVIDER != ''
+        uses: google-github-actions/auth@v2
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOL_LAB_SITE }}
-          projectId: sol-lab-site
-          channelId: live
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: actions/setup-node@v4
+        if: env.WIF_PROVIDER != ''
+        with:
+          node-version: "22"
+      - name: Firebase Hosting に公開
+        if: env.WIF_PROVIDER != ''
+        run: npx --yes firebase-tools deploy --only hosting --project sol-lab-site --non-interactive
