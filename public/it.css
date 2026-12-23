@@ -443,3 +443,15 @@ main.content-wrapper {
 .company-inner .works-note {
   font-size: 13px;
 }
+
+/* 実績ページの事例（CASE） */
+.case-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2bb8ad;
+  margin-bottom: 0.3rem;
+  text-align: left;
+}
+.case-group li strong {
+  font-weight: 700;
+}
