@@ -67,8 +67,8 @@
 
     // お休みと貸し出し時間。いつもの設定（Code.gs と同じにする）。管理画面で変えた分は、下で読み込む
     const DEFAULT_WEEKLY = { 1: [3, 4], 2: [3, 4], 3: [4], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [4], 11: [4], 12: [3, 4] };
-    // 11月〜2月は 11:00 から（Code.gs と同じにする）
-    const usual = (v) => [[11, 12, 1, 2].includes(Number(v.slice(5, 7))) ? '11:00' : '9:00', '16:00'];
+    // 11月〜2月は 11:00〜15:00（Code.gs と同じにする）
+    const usual = (v) => ([11, 12, 1, 2].includes(Number(v.slice(5, 7))) ? ['11:00', '15:00'] : ['9:00', '16:00']);
     let schedule = window.solSchedule || { weekly: DEFAULT_WEEKLY, days: {} };
     const mins = (t) => Number(t.split(':')[0]) * 60 + Number(t.split(':')[1]);
     // その日の受け取りできる時間 [最初, 最後]。お休みなら null
