@@ -267,3 +267,49 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .shots__wide, .shots figcaption { grid-column: 1 / -1; }
 .shots figcaption { text-align: center; font-size: 0.85rem; color: var(--muted); }
 .deal__photo { width: min(100%, 360px); height: auto; margin: 0.8rem auto; border-radius: 16px; }
+
+/* ===== 予約フォーム ===== */
+.form { max-width: 640px; margin: 1.6rem auto 0; display: grid; gap: 1.4rem; }
+.form__box { border: 0; background: #fff; border-radius: 20px; padding: 1.2rem 1.2rem 1.4rem; box-shadow: 0 2px 10px rgba(11,79,108,0.06); display: grid; gap: 0.9rem; }
+.form__box legend { float: left; width: 100%; font-weight: 700; font-size: 1.1rem; color: var(--sea-deep); }
+.form__box legend + * { clear: both; }
+.form label { display: block; font-weight: 500; }
+.form input:not([type="checkbox"]), .form select, .form textarea { display: block; width: 100%; margin-top: 0.3rem; padding: 0.6rem 0.8rem; min-height: 46px; font: inherit; font-size: 16px; color: var(--text); background: #fff; border: 1.5px solid #c5dbe5; border-radius: 12px; }
+.req, .opt { margin-left: 0.5rem; font-size: 0.72rem; font-weight: 700; border-radius: 999px; padding: 0 0.5rem; }
+.req { background: var(--sun); color: #fff; }
+.opt { background: var(--sea-light); color: var(--sea-deep); }
+.form__warn { color: var(--sun); font-weight: 700; }
+.person { border: 1.5px dashed var(--teal); border-radius: 16px; padding: 0.9rem; display: grid; gap: 0.7rem; margin-bottom: 0.8rem; }
+.person__title { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--teal-deep); }
+.person__del { font: inherit; font-size: 0.82rem; color: var(--muted); text-decoration: underline; background: none; cursor: pointer; }
+.person__sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; font-size: 0.88rem; }
+@media (max-width: 520px) { .person__sizes { grid-template-columns: 1fr; } }
+.person__q { font-weight: 700; color: var(--sea-deep); }
+.person__items { display: grid; gap: 0.5rem; }
+.form label.check { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 400; }
+.check input { width: 20px; height: 20px; margin-top: 0.35rem; flex: none; }
+.check small { display: block; color: var(--muted); font-size: 0.78rem; }
+.form__counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; font-size: 0.88rem; }
+.btn--sub { justify-self: start; margin-top: 0; background: #fff; color: var(--teal-deep); border: 1.5px solid var(--teal); cursor: pointer; font-family: inherit; }
+.form__send { text-align: center; }
+.form__send .btn { font-family: inherit; font-size: 1.05rem; cursor: pointer; border: 0; }
+.form__privacy { font-size: 0.82rem; color: var(--muted); }
+.form__trap { position: absolute; left: -9999px; }
+.form__done { max-width: 640px; margin: 1.6rem auto 0; background: #fff; border-radius: 20px; padding: 1.6rem; text-align: center; border: 3px solid var(--teal); }
+.confirm__detail { white-space: pre-wrap; text-align: left; margin: 1rem 0; padding: 1rem; background: var(--sea-light); border-radius: 12px; }
+.form__done h2 { color: var(--sea-deep); font-size: 1.3rem; }
+
+/* ===== 水温の目安のグラフ ===== */
+.water { max-width: 640px; margin: 0 auto; }
+.water__title { text-align: center; font-weight: 700; color: var(--sea-deep); margin-bottom: 0.6rem; }
+.water__bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; align-items: end; height: 190px; }
+.water__col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: 0.72rem; font-weight: 700; color: var(--sea-deep); }
+.water__bar { width: 100%; background: var(--teal); border-radius: 6px 6px 0 0; }
+.water__col--hot .water__bar { background: var(--sun); }
+.water__months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; font-size: 0.68rem; text-align: center; color: var(--muted); }
+.water__note { margin-top: 0.8rem; font-size: 0.8rem; color: var(--muted); }
+.total { background: var(--sea-light); border-radius: 16px; padding: 0.9rem 1.2rem; text-align: center; color: var(--sea-deep); font-weight: 700; }
+.total__price { font-size: 2rem; line-height: 1.4; }
+
+/* hidden を付けた要素は必ず隠す */
+[hidden] { display: none !important; }

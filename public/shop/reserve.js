@@ -1,0 +1,293 @@
+// レンタル予約の申し込みフォーム。送り先は Google Apps Script（お店のスプレッドシートに付けたもの）です。
+// 設定が終わったら、下の ENDPOINT にウェブアプリのURLを入れます。
+(() => {
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzM2etFzy5E9wbYz4CeBnVTDRSQjyuhvaFp_WkBsNyyic0J7AkxHrgmVmjt-btrtyKs/exec';
+    const SET_FROM = '2027-03-01'; // 3点セットの料金が始まる日（Code.gs と同じにする）
+    const ITEMS = [
+        { id: 'set', price: 3000, label: '3点セット 3,000円', sub: 'マスク・シュノーケル＋フィン＋ライフジャケット（2027年3月1日から）' },
+        { id: 'mask', price: 1100, label: 'マスク・シュノーケル 1,100円' },
+        { id: 'fin', price: 1100, label: 'フィン 1,100円' },
+        { id: 'jacket', price: 1100, label: 'ライフジャケット 1,100円' },
+        { id: 'boots', price: 880, label: 'フィンブーツ 880円', sub: 'ブーツが必要なフィンをご希望の場合' },
+    ];
+    const EXTRAS = { float1: 1100, float2: 1650, holder: 330, speaker: 1100, battery: 330, tent: 2200 }; // Code.gs と同じにする
+    const SIZES = { height: ['身長', 50, 230], weight: ['体重', 8, 200], foot: ['足のサイズ', 12, 35] };
+    const $ = (id) => document.getElementById(id);
+    const form = $('rsv'), people = $('people'), error = $('form-error');
+    const extraInputs = [...form.querySelectorAll('[data-extra]')];
+    const HALF = /^[\x20-\x7e]*$/; // 半角の英数字と記号だけ
+    const TYPO = ['gmail.con', 'gmail.co', 'gmial.com', 'gmai.com', 'yahoo.co.j', 'yahoo.co.p', 'icloud.con', 'icloud.co', 'docomo.ne.j', 'ezweb.ne.j'];
+
+    // ---- 1項目ずつの確かめ（問題がなければ ''） ----
+    const rules = {
+        name: (v) => (!v ? 'お名前を入力してください。' : /https?:|www\./i.test(v) ? 'お名前にURLは入れられません。' : ''),
+        email: (v) => {
+            if (!v) return 'メールアドレスを入力してください。';
+            if (!HALF.test(v)) return 'メールアドレスは半角で入力してください。';
+            const ok = /^[A-Za-z0-9._%+-]+@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/.test(v) && !/\.\.|^\.|\.@/.test(v);
+            if (!ok || TYPO.includes(v.split('@')[1].toLowerCase())) return 'メールアドレスが正しくありません。もう一度確かめてください。';
+            return '';
+        },
+        tel: (v) => {
+            if (!v) return '電話番号を入力してください。';
+            if (!HALF.test(v)) return '電話番号は半角で入力してください。';
+            const n = v.replace(/\D/g, '').length;
+            return /^\+?[0-9][0-9 -]*$/.test(v) && n >= 10 && n <= 15 ? '' : '電話番号が正しくありません。もう一度確かめてください。';
+        },
+    };
+    function show(el, msg) { el.textContent = msg; el.hidden = !msg; }
+    function checkField(id) { const msg = rules[id]($(id).value.trim()); show($(`${id}-err`), msg); return msg; }
+    Object.keys(rules).forEach((id) => {
+        $(id).addEventListener('blur', () => checkField(id));
+        // 全角はその場で知らせる（書き方の間違いは、入力し終えてから）
+        $(id).addEventListener('input', () => { if (!$(`${id}-err`).hidden || (id !== 'name' && !HALF.test($(id).value))) checkField(id); });
+    });
+
+    function sizeError(k, v) {
+        const [label, min, max] = SIZES[k];
+        if (!v) return '';
+        if (!HALF.test(v)) return `${label}は半角の数字で入力してください。`;
+        return /^\d+(\.\d)?$/.test(v) && Number(v) >= min && Number(v) <= max ? '' : `${label}の数字を確かめてください。`;
+    }
+    function extraError() {
+        const bad = extraInputs.find((i) => i.value && !/^([0-9]|1[0-9]|20)$/.test(i.value));
+        return bad ? '個数は半角の数字（0〜20）で入力してください。' : '';
+    }
+
+    const jstToday = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // お店（日本）の今日
+    $('date').min = jstToday();
+    // 2ヶ月先まで（船の予約に合わせる。Code.gs の MAX_MONTHS と同じにする）
+    const maxDate = (today) => {
+        const [y, m, d] = today.split('-').map(Number);
+        const last = new Date(Date.UTC(y, m + 2, 0)).getUTCDate();
+        return new Date(Date.UTC(y, m + 1, Math.min(d, last))).toISOString().slice(0, 10);
+    };
+    $('date').max = maxDate(jstToday());
+    const FAR = 'ご利用日は2ヶ月先までの日を選んでください。';
+
+    // お休みと貸し出し時間。いつもの設定（Code.gs と同じにする）。管理画面で変えた分は、下で読み込む
+    const DEFAULT_WEEKLY = { 1: [3, 4], 2: [3, 4], 3: [4], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [4], 11: [4], 12: [3, 4] };
+    const USUAL = ['9:00', '16:00'];
+    let schedule = window.solSchedule || { weekly: DEFAULT_WEEKLY, days: {} };
+    const mins = (t) => Number(t.split(':')[0]) * 60 + Number(t.split(':')[1]);
+    // その日の受け取りできる時間 [最初, 最後]。お休みなら null
+    function hoursFor(v) {
+        const day = schedule.days[v];
+        if (day) return day.off ? null : [day.from, day.to];
+        return (schedule.weekly[Number(v.slice(5, 7))] || []).includes(new Date(v + 'T00:00:00').getDay()) ? null : USUAL;
+    }
+    const OFF = 'この日はお休みです。ほかの日を選んでください。';
+    function fillTimes() {
+        const v = $('date').value;
+        const own = v && schedule.days[v] && !schedule.days[v].off;
+        const [from, to] = (v && hoursFor(v)) || USUAL;
+        const before = $('time').value;
+        $('time').length = 1;
+        for (let m = mins(from); m <= mins(to); m += 30) {
+            const t = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+            $('time').add(new Option(t, t));
+        }
+        $('time').value = [...$('time').options].some((o) => o.value === before) ? before : '';
+        show($('time-note'), own ? `この日の受け取りは ${from}〜${to} です。` : '');
+    }
+    // 「定休日: 10・11・3月は木曜日、…」の一文
+    function showHolidays() {
+        const groups = new Map();
+        [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3].forEach((m) => {
+            const days = (schedule.weekly[m] || []).map((w) => '日月火水木金土'[w]).join('・');
+            if (days) groups.set(days, [...(groups.get(days) || []), m]);
+        });
+        const text = [...groups].map(([days, months]) => `${months.join('・')}月は${days}曜日`).join('、');
+        show($('holiday-note'), text ? `定休日: ${text}` : '');
+    }
+    const SEA = 'この日は受付を停止しています。ほかの日を選んでください。';
+    let stopped = window.solClosed || []; // 欠航などで受付を止めている日
+    const dateWarn = (v) => (v > $('date').max ? FAR : v && !hoursFor(v) ? OFF : stopped.includes(v) ? SEA : '');
+    const showDateWarn = () => show($('date-warn'), dateWarn($('date').value));
+    if (ENDPOINT) {
+        fetch(`${ENDPOINT}?closed=1`).then((r) => r.json()).then((o) => {
+            stopped = o.closed || [];
+            if (o.weekly) schedule = { weekly: o.weekly, days: o.days || {} };
+            fillTimes(); showHolidays(); showDateWarn();
+        }).catch(() => {});
+    }
+    fillTimes();
+    showHolidays();
+    const setClosed = () => $('date').value && $('date').value < SET_FROM; // 3点セットの料金が始まる前
+    $('date').addEventListener('change', () => {
+        fillTimes();
+        showHolidays();
+        showDateWarn();
+        refresh();
+    });
+
+    function addPerson() {
+        if (people.children.length >= 10) return;
+        const box = document.createElement('div');
+        box.className = 'person';
+        box.innerHTML = `<p class="person__title"><span></span><button type="button" class="person__del">削除</button></p>
+            <div class="person__sizes">
+                ${Object.entries(SIZES).map(([k, [label]]) => `<label>${label}（${k === 'weight' ? 'kg' : 'cm'}）<input type="text" inputmode="decimal" maxlength="5" data-k="${k}"></label>`).join('')}
+            </div>
+            <p class="form__warn person__err" role="alert" hidden></p>
+            <p class="person__q">借りるもの</p>
+            <div class="person__items">${ITEMS.map((i) => `<label class="check"><input type="checkbox" value="${i.id}"><span>${i.label}${i.sub ? `<small>${i.sub}</small>` : ''}</span></label>`).join('')}</div>`;
+        box.querySelector('.person__del').addEventListener('click', () => { box.remove(); number(); refresh(); });
+        box.querySelectorAll('[data-k]').forEach((i) => i.addEventListener('input', () => {
+            const msg = [...box.querySelectorAll('[data-k]')].map((x) => (HALF.test(x.value) ? '' : sizeError(x.dataset.k, x.value))).find(Boolean) || '';
+            show(box.querySelector('.person__err'), msg);
+        }));
+        box.querySelectorAll('[data-k]').forEach((i) => i.addEventListener('blur', () => {
+            const msg = [...box.querySelectorAll('[data-k]')].map((x) => sizeError(x.dataset.k, x.value.trim())).find(Boolean) || '';
+            show(box.querySelector('.person__err'), msg);
+        }));
+        box.querySelectorAll('.person__items input').forEach((c) => c.addEventListener('change', refresh));
+        people.append(box);
+        number();
+        refresh();
+    }
+    function number() {
+        [...people.children].forEach((box, i) => {
+            box.querySelector('.person__title span').textContent = `${i + 1}人目`;
+            box.querySelector('.person__del').hidden = people.children.length === 1;
+        });
+    }
+
+    // 3点セットと単品の重なりを止めて、合計を出す
+    function refresh() {
+        let total = 0;
+        [...people.children].forEach((box) => {
+            const at = (v) => box.querySelector(`.person__items input[value="${v}"]`);
+            at('set').disabled = !!setClosed();
+            if (setClosed()) at('set').checked = false;
+            ['mask', 'fin', 'jacket'].forEach((v) => {
+                at(v).disabled = at('set').checked;
+                if (at('set').checked) at(v).checked = false;
+            });
+            ITEMS.forEach((i) => { if (at(i.id).checked) total += i.price; });
+        });
+        extraInputs.forEach((i) => { if (/^\d+$/.test(i.value)) total += EXTRAS[i.dataset.extra] * Math.min(Number(i.value), 20); });
+        $('total').textContent = `${total.toLocaleString('ja-JP')}円`;
+        return total;
+    }
+    extraInputs.forEach((i) => i.addEventListener('input', () => { show($('extra-err'), extraError()); refresh(); }));
+    $('add-person').addEventListener('click', addPerson);
+    addPerson();
+
+    function collect() {
+        return {
+            date: $('date').value, time: $('time').value,
+            name: $('name').value.trim(), email: $('email').value.trim(), tel: $('tel').value.trim(),
+            people: [...people.children].map((box) => {
+                const p = {};
+                box.querySelectorAll('[data-k]').forEach((i) => { p[i.dataset.k] = i.value.trim(); });
+                p.items = [...box.querySelectorAll('.person__items input:checked')].map((c) => c.value);
+                return p;
+            }),
+            extras: extraInputs.filter((i) => Number(i.value) > 0).map((i) => ({ id: i.dataset.extra, count: Number(i.value) })),
+            note: $('note').value.trim(),
+            website: $('website').value,
+        };
+    }
+
+    function check(d) {
+        if (!d.date) return 'ご利用日を選んでください。';
+        if (d.date < $('date').min) return 'ご利用日は今日以降を選んでください。';
+        if (dateWarn(d.date)) return dateWarn(d.date);
+        if (!d.time) return '受け取りの時間を選んでください。';
+        const field = Object.keys(rules).map(checkField).find(Boolean);
+        if (field) return field;
+        for (const [i, p] of d.people.entries()) {
+            const who = `${i + 1}人目の`;
+            if (!p.items.length) return `${who}借りるものを選んでください。`;
+            const bad = Object.keys(SIZES).map((k) => sizeError(k, p[k])).find(Boolean);
+            if (bad) return who + bad;
+            const jacket = p.items.some((x) => x === 'set' || x === 'jacket');
+            const fins = p.items.some((x) => x === 'set' || x === 'fin' || x === 'boots');
+            if (jacket && (!p.height || !p.weight)) return `${who}身長と体重を入力してください。`;
+            if (fins && !p.foot) return `${who}足のサイズを入力してください。`;
+        }
+        return extraError();
+    }
+
+    const confirmBox = $('confirm'), confirmError = $('confirm-error');
+    let pending = null; // 確認画面に出している内容
+
+    function finish() {
+        form.hidden = true;
+        confirmBox.hidden = true;
+        $('done').hidden = false;
+        $('done').focus();
+    }
+    if (location.search.includes('paid=1')) { // Squareの支払いから戻ったとき
+        $('done-title').textContent = 'お支払いの画面から戻りました';
+        $('done-text').textContent = 'お支払いが確認でき次第、予約確定のメールをお送りします。';
+        finish();
+    }
+
+    // 確認画面に出す文
+    function summary(d) {
+        const day = new Date(`${d.date}T00:00:00`);
+        const people = d.people.map((p, i) => {
+            const items = p.items.map((id) => ITEMS.find((x) => x.id === id).label.split(' ')[0]).join('・');
+            const sizes = [p.height && `身長${p.height}cm`, p.weight && `体重${p.weight}kg`, p.foot && `足${p.foot}cm`].filter(Boolean).join('・');
+            return `${i + 1}人目: ${items}${sizes ? `（${sizes}）` : ''}`;
+        });
+        const extras = extraInputs.filter((i) => Number(i.value) > 0).map((i) => `${i.parentElement.textContent.trim()} ×${Number(i.value)}`);
+        return [
+            `ご利用日: ${day.getFullYear()}年${day.getMonth() + 1}月${day.getDate()}日（${'日月火水木金土'[day.getDay()]}）${d.time}`,
+            `お名前: ${d.name}`, `メール: ${d.email}`, `電話: ${d.tel}`,
+            ...people,
+            ...(extras.length ? [`そのほか: ${extras.join('、')}`] : []),
+            ...(d.note ? [`ご質問・ご要望: ${d.note}`] : []),
+            `料金（税込・1日）: ${$('total').textContent}`,
+        ].join('\n');
+    }
+
+    // 申し込む → 確認画面 → 確定する、の順
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const d = collect();
+        const msg = check(d);
+        show(error, msg);
+        if (msg) return;
+        pending = d;
+        refresh();
+        $('confirm-detail').textContent = summary(d);
+        // 今日の予約と、前日9時を過ぎた翌日の予約は、キャンセルできないことを出す
+        const late = Date.now() >= Date.parse(`${d.date}T09:00:00+09:00`) - 24 * 3600000;
+        $('confirm-today').textContent = d.date === jstToday()
+            ? 'ご利用日が今日のご予約は、キャンセルができませんのでご注意ください。'
+            : 'ご利用日の前日9時を過ぎているため、このご予約はキャンセルができませんのでご注意ください。';
+        $('confirm-today').hidden = !late;
+        show(confirmError, '');
+        form.hidden = true;
+        confirmBox.hidden = false;
+        confirmBox.focus();
+        confirmBox.scrollIntoView();
+    });
+    $('back').addEventListener('click', () => {
+        confirmBox.hidden = true;
+        form.hidden = false;
+        form.scrollIntoView();
+    });
+    $('fix').addEventListener('click', async () => {
+        const d = pending;
+        if (window.solPreview) { finish(); window.solPreview(d, refresh(), ITEMS); return; }
+        const button = $('fix');
+        button.disabled = true;
+        try {
+            if (!ENDPOINT) throw new Error('not ready');
+            // text/plain で送ると、ブラウザの事前確認（CORS）なしで Apps Script に届く
+            const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(d) });
+            const out = await res.json();
+            if (!out.ok) throw new Error(out.error || 'error');
+            if (window.gtag) gtag('event', 'generate_lead', { form: 'rental_reserve' });
+            finish();
+        } catch (err) {
+            show(confirmError, err.message === 'sea' ? SEA : err.message === 'closed' ? OFF : err.message === 'time' ? '受け取りの時間が、この日の貸し出し時間の外です。戻って選び直してください。' : '送れませんでした。時間をおいてもう一度お試しいただくか、InstagramのDMでご連絡ください。');
+            button.disabled = false;
+        }
+    });
+    window.solForm = { collect, finish };
+})();

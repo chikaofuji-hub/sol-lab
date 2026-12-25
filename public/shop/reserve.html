@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新島のシュノーケルレンタル予約｜Sol（ソーレ）</title>
+    <meta name="description" content="新島本村のお店Sol（ソーレ）のシュノーケル・マリンレンタルの予約申し込みページです。身長・体重・足のサイズを入れて申し込み、お店が承諾すると予約完了になります。">
+    <link rel="canonical" href="https://sol-lab.jp/shop/reserve.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Sol（ソーレ）新島">
+    <meta property="og:title" content="新島のシュノーケルレンタル予約｜Sol（ソーレ）">
+    <meta property="og:description" content="新島本村のお店Sol（ソーレ）のシュノーケル・マリンレンタルの予約申し込みページです。身長・体重・足のサイズを入れて申し込み、お店が承諾すると予約完了になります。">
+    <meta property="og:url" content="https://sol-lab.jp/shop/reserve.html">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:image" content="https://sol-lab.jp/shop/img/logo.png">
+    <meta name="twitter:card" content="summary">
+    <link rel="icon" href="img/logo.png">
+    <link rel="stylesheet" href="https://unpkg.com/ress/dist/ress.min.css">
+    <link rel="stylesheet" href="shop.css">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RZBVH30L7J"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-RZBVH30L7J');
+    </script>
+</head>
+<body class="sub">
+<header class="top">
+    <a class="top__logo" href="index.html"><img class="lg" src="img/logo.png" alt="新島のお店 Sol（ソーレ）" width="36" height="56"></a>
+    <nav class="top__nav" aria-label="メニュー"><a href="index.html">ホーム</a><a href="gallery.html">ギャラリー</a><a href="gift.html">お土産</a><a href="rental.html">レンタル</a><a href="niijima.html">新島と海</a><a href="eco.html">環境のこと</a><a href="space.html">シェアスペース</a><a class="lang" href="en/" hreflang="en" lang="en">English</a></nav>
+</header>
+<header class="pagehero">
+    <p class="pagehero__en">RESERVATION</p>
+    <h1 class="pagehero__title">レンタルの予約</h1>
+    <p class="pagehero__lead">シュノーケルなどのレンタルを、オンラインで申し込めます</p>
+</header>
+<main>
+<section class="section">
+    <p class="note-box">お申し込みだけでは、予約は完了していません。お店がお受けできる場合は、Squareの支払いリンクをメールでお送りします。お支払いが済んだ時点で予約完了です。</p>
+    <p class="form__privacy">メールアドレス・電話番号・数字は、半角で入力してください。</p>
+    <form id="rsv" class="form" novalidate>
+        <fieldset class="form__box">
+            <legend>ご利用日とご連絡先</legend>
+            <label>ご利用日<span class="req">必須</span><input type="date" id="date" name="date" required></label>
+            <p class="form__privacy">ご利用日は、2ヶ月先まで選べます。</p>
+            <p class="form__privacy" id="holiday-note" hidden></p>
+            <p class="form__warn" id="date-warn" role="alert" hidden></p>
+            <label>受け取りの時間<span class="req">必須</span><select id="time" name="time" required><option value="">選んでください</option></select></label>
+            <p class="form__privacy" id="time-note" role="status" hidden></p>
+            <label>お名前<span class="req">必須</span><input type="text" id="name" name="name" autocomplete="name" maxlength="50" required></label>
+            <p class="form__warn" id="name-err" role="alert" hidden></p>
+            <label>メールアドレス<span class="req">必須・半角</span><input type="text" inputmode="email" autocapitalize="off" spellcheck="false" id="email" name="email" autocomplete="email" maxlength="100" required></label>
+            <p class="form__warn" id="email-err" role="alert" hidden></p>
+            <label>電話番号<span class="req">必須・半角</span><input type="text" inputmode="tel" id="tel" name="tel" autocomplete="tel" maxlength="20" required></label>
+            <p class="form__warn" id="tel-err" role="alert" hidden></p>
+        </fieldset>
+
+        <fieldset class="form__box">
+            <legend>ご利用になる方のサイズ</legend>
+            <p>身長・体重は、ライフジャケットのサイズのために、できる限り正確な数値を記載ください。</p>
+            <div id="people"></div>
+            <button type="button" class="btn btn--sub" id="add-person">もう1人追加する</button>
+        </fieldset>
+
+        <fieldset class="form__box">
+            <legend>そのほかのレンタル（必要な方だけ）</legend>
+            <div class="form__counts">
+                <label>浮き輪 1,100円<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="float1"></label>
+                <label>浮き輪 1,650円<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="float2"></label>
+                <label>携帯ホルダー 330円<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="holder"></label>
+                <label>Bluetoothスピーカー 1,100円<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="speaker"></label>
+                <label>モバイルバッテリー 330円<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="battery"></label>
+                <label>日よけテント 2,200円<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="tent"></label>
+            </div>
+            <p class="form__warn" id="extra-err" role="alert" hidden></p>
+            <label>ご質問・ご要望<textarea id="note" name="note" rows="3" maxlength="500"></textarea></label>
+        </fieldset>
+
+        <div class="rules">
+            <h3>フィンを使う方へ</h3>
+            <p>おすすめ：使い捨ての靴下があると、フィンずれを防げます。</p>
+            <p>フィンずれしてしまったら、お店で簡易救急セットを販売していますので、お気軽にお声がけください。</p>
+        </div>
+
+        <div class="rules">
+            <h3>お支払い・キャンセル・破損や紛失</h3>
+            <p>お店が承諾したあと、Squareの支払いリンクをメールでお送りします。72時間以内（ご利用の日時が先に来る場合は、それまで）にお支払いください。</p>
+            <ul>
+                <li>レンタル料金は、いずれも1日の料金です。当日の営業時間中に必ず返却してください。</li>
+                <li>船と飛行機がすべて欠航した日などは、受付を停止します。</li>
+                <li>急な海況悪化に伴い、当店から貸し出し中止のご連絡があった場合は返金いたします。</li>
+                <li>船や飛行機の欠航で新島へ来られない場合は、当日でも返金いたします。ご予約のメールへの返信でご連絡ください。</li>
+                <li>そのほか当店の都合で貸し出せない場合も返金いたします。</li>
+                <li><strong>【ご注意】当日のキャンセルはできません。</strong></li>
+                <li>キャンセルは、ご利用日の前日9時までにご依頼をお願いします（全額返金します）。キャンセルは、お送りするメールのURLからできます。</li>
+                <li>器材を破損・紛失した場合は、器材ごとに次の金額を請求します。<br>フィン（一組）：13,200円<br>マスク＋シュノーケル（セット）：15,000円<br>ライフジャケット：8,000円<br>そのほかの器材：実費</li>
+            </ul>
+            <p><a href="tokushoho.html" target="_blank" rel="noopener noreferrer">特定商取引法に基づく表記</a></p>
+        </div>
+
+        <label class="form__trap" aria-hidden="true">この欄は入力しないでください<input type="text" id="website" tabindex="-1" autocomplete="off"></label>
+        <div class="total"><p>料金（税込・1日）</p><p class="total__price" id="total" aria-live="polite">0円</p></div>
+        <p class="form__privacy"><strong>レンタル料金は、いずれも1日の料金です。当日の営業時間中に必ず返却してください。</strong></p>
+        <p class="form__warn">【ご注意】当日のキャンセルはできません。</p>
+        <p class="form__privacy">お申し込みの時点では、お支払いはありません。お支払いはSquareの画面で行います。カード番号はお店に残りません。</p>
+        <p class="form__privacy">入力いただいた内容は、予約の確認と当日の連絡、サイズ合わせにだけ使います。身長・体重・足のサイズは、ご利用日の30日後に削除します。</p>
+        <p class="form__warn" id="form-error" role="alert" hidden></p>
+        <p class="form__send"><button type="submit" class="btn">予約を申し込む</button></p>
+    </form>
+    <div id="confirm" class="form__done" hidden tabindex="-1">
+        <h2>内容の確認</h2>
+        <p class="confirm__detail" id="confirm-detail"></p>
+        <p class="form__warn" id="confirm-today" role="alert" hidden>ご利用日が今日のご予約は、キャンセルができませんのでご注意ください。</p>
+        <p>「確定する」を押すと申し込みを送ります。お店の承諾とお支払いが済んだ時点で、予約完了です。</p>
+        <p class="form__warn" id="confirm-error" role="alert" hidden></p>
+        <p class="form__send"><button type="button" class="btn btn--sub" id="back">戻って直す</button> <button type="button" class="btn" id="fix">確定する</button></p>
+    </div>
+    <div id="done" class="form__done" hidden tabindex="-1">
+        <h2 id="done-title">お申し込みを受け付けました</h2>
+        <p id="done-text">まだ予約は完了していません。お店が内容を確認して、メールでお返事します。</p>
+    </div>
+</section>
+<section class="section section--tint">
+    <h2 class="section__title">水温の目安<span>WATER TEMPERATURE</span></h2>
+    <div class="water" data-water></div>
+    <p class="note-box"><strong>シュノーケルおすすめの季節</strong><br>2026年は7月の水温がかなり低かったので、9月ごろが特にあたたかくておすすめです！</p>
+</section>
+</main>
+<section class="strip">
+    <p><strong>定休日</strong> 10・11・3月は木曜日、12〜2月は水曜日・木曜日　<strong>営業時間</strong> 9:00〜17:00（目安・季節で変わります）</p>
+    <p>臨時のお休みや最新のお知らせは <a href="https://www.instagram.com/niijima_in_the_sea/" target="_blank" rel="noopener noreferrer">Instagram</a> で。お問い合わせもInstagramのDMからどうぞ。</p>
+</section>
+<footer class="footer">
+    <p class="footer__name">Sol（ソーレ）</p>
+    <p>〒100-0402 東京都新島村本村6-1-2</p>
+    <p class="footer__links"><a href="https://www.instagram.com/niijima_in_the_sea/" target="_blank" rel="noopener noreferrer">Instagram</a> ／ <a href="https://sol-102669.square.site/" target="_blank" rel="noopener noreferrer">オンラインショップ</a></p>
+    <p>copyright&copy;2022 Sol</p>
+</footer>
+
+<script src="water.js" defer></script>
+<script src="reserve.js" defer></script>
+</body>
+</html>

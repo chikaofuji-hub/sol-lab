@@ -18,6 +18,7 @@ FORECAST_URL = "https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json"
 SST_URL = "https://ds.data.jma.go.jp/gmd/kaiyou/data/db/kaikyo/series/engan/txt/area307.txt"
 AREA_NAME = "伊豆諸島北部"
 OUT = "public/shop/umi.json"
+WATER_OUT = "public/shop/water.json"
 PUBLISHED_URL = "https://sol-lab.jp/shop/umi.json"  # いま公開中のもの（前日の予報を引き継ぐため）
 JST = timezone(timedelta(hours=9))
 
@@ -116,6 +117,19 @@ def water_temp():
     return out
 
 
+def water_monthly(year):
+    """その年の月ごとの平均水温（1〜12月）。12か月そろわないときは None。"""
+    months = {}
+    for line in get(SST_URL).splitlines():
+        if not line.startswith(f"{year},"):
+            continue
+        _y, m, _d, _area, _flag, temp = [x.strip() for x in line.split(",")]
+        months.setdefault(int(m), []).append(float(temp))
+    if sorted(months) != list(range(1, 13)):
+        return None
+    return [round(sum(months[m]) / len(months[m]), 1) for m in range(1, 13)]
+
+
 def previous_forecast(today):
     """公開中の umi.json から、前の日（today の前日）の天気と波を返す。"""
     yday = (datetime.fromisoformat(today) - timedelta(days=1)).date().isoformat()
@@ -174,6 +188,15 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     print(json.dumps(out, ensure_ascii=False))
+    # 「水温の目安」のグラフ用（去年の月平均）。取れないときは前のファイルのまま
+    try:
+        water_year = now.year if now.month == 12 else now.year - 1  # 12月は今年分を出す
+        months = water_monthly(water_year)
+        if months:
+            with open(WATER_OUT, "w", encoding="utf-8") as f:
+                json.dump({"year": water_year, "months": months}, f)
+    except Exception as e:  # noqa: BLE001
+        print("water_monthly:", e, file=sys.stderr)
 
 
 if __name__ == "__main__":

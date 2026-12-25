@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ご予約のキャンセル｜Sol（ソーレ）</title>
+    <!-- 予約ごとの合言葉がアドレスに入るので、検索に載せず、解析タグも入れない -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <link rel="icon" href="img/logo.png">
+    <link rel="stylesheet" href="https://unpkg.com/ress/dist/ress.min.css">
+    <link rel="stylesheet" href="shop.css">
+</head>
+<body class="sub">
+<header class="top">
+    <a class="top__logo" href="index.html"><img class="lg" src="img/logo.png" alt="新島のお店 Sol（ソーレ）" width="36" height="56"></a>
+    <nav class="top__nav" aria-label="メニュー"><a href="index.html">ホーム</a><a href="gallery.html">ギャラリー</a><a href="gift.html">お土産</a><a href="rental.html">レンタル</a><a href="niijima.html">新島と海</a><a href="eco.html">環境のこと</a><a href="space.html">シェアスペース</a></nav>
+</header>
+<header class="pagehero">
+    <p class="pagehero__en">CANCEL</p>
+    <h1 class="pagehero__title">ご予約のキャンセル</h1>
+</header>
+<main>
+<section class="section">
+    <p id="status" role="status">ご予約を確かめています…</p>
+    <div id="detail" class="confirm__detail" hidden></div>
+    <p id="guide" hidden>下のボタンを押すと、このご予約をキャンセルします。元に戻せません。</p>
+    <button type="button" id="cancel" class="btn" hidden>予約をキャンセルする</button>
+    <p><a href="rental.html">レンタルのページへ</a></p>
+</section>
+</main>
+<footer class="footer">
+    <p class="footer__name">Sol（ソーレ）</p>
+    <p>〒100-0402 東京都新島村本村6-1-2</p>
+    <p>copyright&copy;2022 Sol</p>
+</footer>
+<script src="cancel.js" defer></script>
+</body>
+</html>
