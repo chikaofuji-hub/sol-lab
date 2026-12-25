@@ -251,3 +251,12 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .news__text { flex: 1 1 14em; }
 .news__link { color: var(--sun); font-weight: 700; font-size: 0.88rem; }
 .menu dd small { font-size: 0.75em; margin-left: 0.15em; color: var(--sea-deep); opacity: 0.8; }
+
+/* ===== 3点セットのお知らせ ===== */
+.deal { max-width: 640px; margin: 0 auto 1.6rem; padding: 1.4rem 1.2rem; text-align: center; background: #fff7f3; border: 3px solid var(--sun); border-radius: 22px; }
+.deal__catch { font-size: 1.5rem; font-weight: 700; color: var(--sun); line-height: 1.5; }
+.deal__items { font-weight: 700; color: var(--sea-deep); }
+.deal__price { font-size: 2.2rem; font-weight: 700; color: var(--sea-deep); line-height: 1.4; }
+.deal__price small { font-size: 0.9rem; margin-left: 0.2em; }
+.deal__note { margin-top: 0.4rem; font-size: 0.85rem; color: var(--muted); }
+.menu--single { grid-template-columns: minmax(0, 640px); justify-content: center; }
