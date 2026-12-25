@@ -66,7 +66,7 @@
     const FAR = 'ご利用日は2ヶ月先までの日を選んでください。';
 
     // お休みと貸し出し時間。いつもの設定（Code.gs と同じにする）。管理画面で変えた分は、下で読み込む
-    const DEFAULT_WEEKLY = { 1: [3, 4], 2: [3, 4], 3: [4], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [4], 11: [4], 12: [3, 4] };
+    const DEFAULT_WEEKLY = { 1: [3, 4], 2: [3, 4], 3: [4], 4: [4], 5: [4], 6: [4], 7: [4], 8: [4], 9: [4], 10: [4], 11: [3, 4], 12: [3, 4] };
     // 11月〜2月は 11:00〜15:00（Code.gs と同じにする）
     const usual = (v) => ([11, 12, 1, 2].includes(Number(v.slice(5, 7))) ? ['11:00', '15:00'] : ['9:00', '16:00']);
     let schedule = window.solSchedule || { weekly: DEFAULT_WEEKLY, days: {} };
@@ -91,14 +91,18 @@
         $('time').value = [...$('time').options].some((o) => o.value === before) ? before : '';
         show($('time-note'), own ? `この日の受け取りは ${from}〜${to} です。` : '');
     }
-    // 「定休日: 10・11・3月は木曜日、…」の一文
+    // 「定休日: 木曜日（11・12・1・2月は水・木曜日）」の一文
     function showHolidays() {
         const groups = new Map();
         [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3].forEach((m) => {
             const days = (schedule.weekly[m] || []).map((w) => '日月火水木金土'[w]).join('・');
             if (days) groups.set(days, [...(groups.get(days) || []), m]);
         });
-        const text = [...groups].map(([days, months]) => `${months.join('・')}月は${days}曜日`).join('、');
+        const part = ([days, months]) => `${months.join('・')}月は${days}曜日`;
+        // どの月にもお休みがあるときは、月数がいちばん多い曜日を先に書き、ほかの月をかっこに入れる
+        const [main, ...rest] = [...groups].sort((a, b) => b[1].length - a[1].length);
+        const everyMonth = [...groups.values()].flat().length === 12;
+        const text = everyMonth ? `${main[0]}曜日${rest.length ? `（${rest.map(part).join('、')}）` : ''}` : [...groups].map(part).join('、');
         show($('holiday-note'), text ? `定休日: ${text}` : '');
     }
     const SEA = 'この日は受付を停止しています。ほかの日を選んでください。';
