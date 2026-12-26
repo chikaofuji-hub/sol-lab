@@ -357,6 +357,10 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 @media (max-width: 720px) {
     .top--new .top__nav { order: 3; flex: 0 0 100%; justify-content: space-between; gap: 0.2rem 0.6rem; }
 }
+@media (max-width: 480px) {
+    /* スマホの細い画面では3つずつ2段に並べる */
+    .top--new .top__nav { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; }
+}
 
 /* ===== トップ: 低めの写真と、すぐ下のボタン ===== */
 .hero--compact { min-height: 0; }
