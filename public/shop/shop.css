@@ -343,6 +343,9 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .tbl table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.9rem; word-break: normal; }
 .tbl th, .tbl td { border: 1px solid var(--sea-light); padding: 0.55rem 0.5rem; text-align: left; vertical-align: top; }
 .tbl th { background: var(--sea-light); color: var(--sea-deep); }
+.tbl--fit table { table-layout: fixed; }
+.tbl--fit th, .tbl--fit td { word-break: normal; overflow-wrap: break-word; }
+@media (max-width: 560px) { .tbl--fit table { font-size: 0.8rem; } .tbl--fit th, .tbl--fit td { padding: 0.45rem 0.35rem; } }
 
 /* ===== 上のメニュー（日本語のページ） ===== */
 .top--new { flex-wrap: wrap; }
