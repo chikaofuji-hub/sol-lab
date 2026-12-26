@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book snorkel gear on Niijima | Sol</title>
+    <meta name="description" content="Book snorkel sets, fins and life jackets online at Sol in Honson, Niijima Island, Tokyo. Your booking is complete once the shop accepts it and you pay.">
+    <link rel="canonical" href="https://sol-lab.jp/shop/en/reserve.html">
+    <link rel="alternate" hreflang="ja" href="https://sol-lab.jp/shop/reserve.html">
+    <link rel="alternate" hreflang="en" href="https://sol-lab.jp/shop/en/reserve.html">
+    <link rel="alternate" hreflang="x-default" href="https://sol-lab.jp/shop/reserve.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Sol, Niijima Island">
+    <meta property="og:title" content="Book snorkel gear on Niijima | Sol">
+    <meta property="og:description" content="Book snorkel sets, fins and life jackets online at Sol on Niijima Island.">
+    <meta property="og:url" content="https://sol-lab.jp/shop/en/reserve.html">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <meta property="og:image" content="https://sol-lab.jp/shop/img/set-snorkel.jpg">
+    <meta name="twitter:card" content="summary">
+    <link rel="icon" href="../img/logo.png">
+    <link rel="stylesheet" href="../ress.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap"></noscript>
+    <link rel="stylesheet" href="../shop.css?v=20261226i">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-RZBVH30L7J"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-RZBVH30L7J');
+    </script>
+</head>
+<body class="sub">
+<header class="top top--new">
+    <a class="top__logo" href="./"><img class="lg" src="../img/logo.png" alt="Sol, a shop on Niijima Island" width="36" height="56"></a>
+    <nav class="top__nav" aria-label="Menu"><a href="gallery.html">Gallery</a><a href="gift.html">Gifts</a><a href="https://sol-102669.square.site/" target="_blank" rel="noopener noreferrer" hreflang="ja" title="Online shop in Japanese">Web shop</a><a href="rental.html" class="is-section">Rental</a><a href="guide.html">Guide</a><a href="faq.html">Q&amp;A</a></nav>
+    <div class="top__side"><a class="top__book" href="reserve.html" aria-current="page">Book</a><a class="lang" href="../reserve.html" hreflang="ja" lang="ja">日本語</a></div>
+</header>
+<header class="pagehero">
+    <p class="pagehero__en">RESERVATION</p>
+    <h1 class="pagehero__title">Book rental gear</h1>
+    <p class="pagehero__lead">Snorkel and beach gear, booked online</p>
+</header>
+<main>
+<section class="section">
+    <p class="note-box">Sending this form does not complete your booking. If the shop can accept it, we email you a Square payment link. Your booking is complete once you have paid.</p>
+    <p class="form__privacy">Dates and times are Japan time. Please type your email, phone number and numbers in half-width (regular) characters.</p>
+    <form id="rsv" class="form" novalidate>
+        <fieldset class="form__box">
+            <legend>Date and contact</legend>
+            <label>Date<span class="req">Required</span><input type="date" id="date" name="date" required></label>
+            <div id="more-dates" class="moredates"></div>
+            <button type="button" class="btn btn--sub" id="add-date">Add another date</button>
+            <p class="form__privacy">You can book up to two months ahead. For several days, the price is per day. For consecutive days you do not need to return the gear every day: return it on your last day, during opening hours. If your dates have a gap, please return the gear before the gap.</p>
+            <p class="form__privacy" id="holiday-note" hidden></p>
+            <p class="form__warn" id="date-warn" role="alert" hidden></p>
+            <label>Pick-up time<span class="req">Required</span><select id="time" name="time" required><option value="">Please choose</option></select></label>
+            <p class="form__privacy" id="time-note" role="status" hidden></p>
+            <label>Name<span class="req">Required</span><input type="text" id="name" name="name" autocomplete="name" maxlength="50" required></label>
+            <p class="form__warn" id="name-err" role="alert" hidden></p>
+            <label>Email<span class="req">Required</span><input type="text" inputmode="email" autocapitalize="off" spellcheck="false" id="email" name="email" autocomplete="email" maxlength="100" required></label>
+            <p class="form__warn" id="email-err" role="alert" hidden></p>
+            <label>Phone number<span class="req">Required</span><input type="text" inputmode="tel" id="tel" name="tel" autocomplete="tel" maxlength="20" required></label>
+            <p class="form__warn" id="tel-err" role="alert" hidden></p>
+        </fieldset>
+
+        <fieldset class="form__box">
+            <legend>Sizes of each person</legend>
+            <p>Please give height and weight as accurately as you can, so we can choose the right life jacket. Use cm and kg.</p>
+            <div id="people"></div>
+            <button type="button" class="btn btn--sub" id="add-person">Add another person</button>
+        </fieldset>
+
+        <fieldset class="form__box">
+            <legend>Other rentals (only if you need them)</legend>
+            <div class="form__counts">
+                <label>Swim ring ¥1,100<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="float1"></label>
+                <label>Swim ring ¥1,650<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="float2"></label>
+                <label>Phone holder ¥330<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="holder"></label>
+                <label>Bluetooth speaker ¥1,100<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="speaker"></label>
+                <label>Power bank ¥330<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="battery"></label>
+                <label>Sun shade tent ¥2,200<input type="text" inputmode="numeric" maxlength="2" value="0" data-extra="tent"></label>
+            </div>
+            <p class="form__privacy" id="stock-info" hidden></p>
+            <p class="form__warn" id="stock-note" role="alert" hidden></p>
+            <p class="form__warn" id="extra-err" role="alert" hidden></p>
+            <label>Questions or requests (English or Japanese)<textarea id="note" name="note" rows="3" maxlength="500"></textarea></label>
+        </fieldset>
+
+        <div class="rules">
+            <h3>If you use fins</h3>
+            <p>Tip: disposable socks help stop fins from rubbing.</p>
+            <p>If your fins do rub, we sell a small first-aid kit at the shop. Just ask.</p>
+        </div>
+
+        <div class="rules">
+            <h3>Payment, cancellation, damage and loss</h3>
+            <p>After the shop accepts your request, we email you a Square payment link. Please pay within 72 hours (or before your rental time, if that comes first).</p>
+            <ul>
+                <li>We stop taking bookings on days when all ferries and flights are cancelled, among other cases.</li>
+                <li>If we call off your rental because the sea suddenly turns rough, we refund you.</li>
+                <li>If a cancelled ferry or flight stops you from reaching Niijima, we refund you, even on the day. Please reply to your booking email.</li>
+                <li>We also refund you if the shop cannot rent to you for its own reasons.</li>
+                <li>You can cancel until 9:00 a.m. (Japan time) on the day before your rental, for a full refund, from the link in our email. A booking for several days is cancelled as a whole, until 9:00 a.m. on the day before the first day.</li>
+                <li>If gear is damaged or lost, we charge per item:<br>Fins (one pair): ¥13,200<br>Mask and snorkel (set): ¥15,000<br>Life jacket: ¥8,000<br>Other gear: actual cost</li>
+            </ul>
+            <p><a href="../tokushoho.html" target="_blank" rel="noopener noreferrer" hreflang="ja">Legal notice under Japan's Specified Commercial Transactions Act (in Japanese)</a></p>
+        </div>
+
+        <label class="form__trap" aria-hidden="true">Leave this field empty<input type="text" id="website" tabindex="-1" autocomplete="off"></label>
+        <div class="total"><p>Total (tax included)</p><p class="total__price" id="total" aria-live="polite">¥0</p><p class="form__privacy" id="total-days" hidden></p></div>
+        <p class="form__privacy"><strong>All rental prices are for one day. Please return everything on the same day, during opening hours (for consecutive days, on your last day).</strong></p>
+        <p class="form__warn">Please note: same-day cancellation is not possible.</p>
+        <p class="form__privacy">You do not pay anything when you send this form. You pay on Square's page, and the shop never sees your card number.</p>
+        <p class="form__privacy">We use what you enter only to check your booking, contact you and choose sizes. Height, weight and foot size are deleted 30 days after your rental date.</p>
+        <p class="form__warn" id="form-error" role="alert" hidden></p>
+        <p class="form__send"><button type="submit" class="btn">Send booking request</button></p>
+    </form>
+    <div id="confirm" class="form__done" hidden tabindex="-1">
+        <h2>Please check</h2>
+        <p class="confirm__detail" id="confirm-detail"></p>
+        <p class="form__warn" id="confirm-today" role="alert" hidden>Please note: a booking for today cannot be cancelled.</p>
+        <p>Press "Confirm" to send your request. Your booking is complete once the shop accepts it and you have paid.</p>
+        <p class="form__warn" id="confirm-error" role="alert" hidden></p>
+        <p class="form__send"><button type="button" class="btn btn--sub" id="back">Back</button> <button type="button" class="btn" id="fix">Confirm</button></p>
+    </div>
+    <div id="done" class="form__done" hidden tabindex="-1">
+        <h2 id="done-title">We have received your request</h2>
+        <p id="done-text">Your booking is not complete yet. The shop will check it and reply by email.</p>
+    </div>
+</section>
+<section class="section section--tint">
+    <h2 class="section__title">Water temperature<span>GUIDE</span></h2>
+    <div class="water" data-water></div>
+    <p class="map__link"><a href="water-temp.html">Water temperature and what to wear</a></p>
+</section>
+</main>
+<section class="strip">
+    <p><strong>Closed</strong> Thursdays (Wednesdays and Thursdays November–February)　<strong>Hours</strong> about 9:00–17:00, 11:00–16:00 November–February (varies by season)</p>
+    <p>For closures and news, see our <a href="https://www.instagram.com/niijima_in_the_sea/" target="_blank" rel="noopener noreferrer">Instagram</a>. For questions, please send us a DM on Instagram.</p>
+</section>
+<footer class="footer">
+    <nav class="footer__map" aria-label="All pages">
+        <div><p class="footer__head">Shop</p><ul><li><a href="./">Home</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="gift.html">Gifts</a></li><li><a href="space.html">Share space</a></li><li><a href="eco.html">For the sea</a></li></ul></div>
+        <div><p class="footer__head">Niijima guide</p><ul><li><a href="guide.html">All guides</a></li><li><a href="snorkel.html">Snorkeling on Niijima</a></li><li><a href="maehama-snorkel.html">Maehama snorkel guide</a></li><li><a href="water-temp.html">Water and clothing</a></li><li><a href="kids-snorkel.html">Snorkeling with children</a></li><li><a href="niijima-otoku.html">Save on your trip to Niijima</a></li><li><a href="niijima-transport.html">Getting around</a></li><li><a href="niijima.html">Niijima and its sea</a></li></ul></div>
+        <div><p class="footer__head">Rental &amp; info</p><ul><li><a href="rental.html">Rental prices</a></li><li><a href="reserve.html">Book rental gear</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
+    </nav>
+    <p class="footer__name">Sol</p>
+    <p>6-1-2 Honson, Niijima-mura, Tokyo 100-0402, Japan</p>
+    <p class="footer__links"><a href="https://www.instagram.com/niijima_in_the_sea/" target="_blank" rel="noopener noreferrer">Instagram</a> ／ <a href="https://sol-102669.square.site/" target="_blank" rel="noopener noreferrer">Online shop</a></p>
+    <p>copyright&copy;2022–2026 Sol</p>
+</footer>
+
+<script src="../water.js" defer></script>
+<script src="../reserve.js" defer></script>
+</body>
+</html>
