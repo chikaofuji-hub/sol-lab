@@ -34,7 +34,12 @@ const SCRIPT_SRC = document.currentScript ? document.currentScript.src : locatio
     return rows.filter(r => r.some(x => x.trim() !== ""));
   };
 
-  // ---- お知らせ（スプレッドシートの「お知らせ」シート: 日付・お知らせ・お知らせ（英語）・リンク） ----
+  // ---- お知らせ（スプレッドシートの「お知らせ」シート: 日付・お知らせ・お知らせ（英語）・リンク・掲載の終わり） ----
+  // 「掲載の終わり」に日付（例 2027-01-08）を書くと、その日（日本時間）が過ぎたら自動で出なくなる。空欄はずっと出る
+  const expired = (v) => {
+    const m = /^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/.exec(v || "");
+    return !!m && Date.now() >= Date.UTC(+m[1], +m[2] - 1, +m[3] + 1) - 9 * 3600000;
+  };
   const news = document.getElementById("news");
   if (news && NEWS_CSV_URL) {
     fetch(NEWS_CSV_URL, { cache: "no-store" })
@@ -42,7 +47,7 @@ const SCRIPT_SRC = document.currentScript ? document.currentScript.src : locatio
       .then(t => {
         const rows = parseCSV(t).slice(1) // 1行目は見出し
           .map(r => r.map(x => (x || "").trim()))
-          .filter(r => (EN ? r[2] : r[1]));
+          .filter(r => (EN ? r[2] : r[1]) && !expired(r[4]));
         if (!rows.length) return;
         const list = document.getElementById("news-list");
         rows.reverse().slice(0, 5).forEach(r => { // 下の行ほど新しい
