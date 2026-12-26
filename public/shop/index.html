@@ -41,11 +41,12 @@
     </script>
 </head>
 <body class="home">
-<header class="top">
+<header class="top top--new">
     <a class="top__logo" href="index.html"><img class="lg" src="img/logo.png" alt="新島のお店 Sol（ソーレ）" width="36" height="56"></a>
-    <nav class="top__nav" aria-label="メニュー"><a href="index.html" aria-current="page">ホーム</a><a href="gallery.html">ギャラリー</a><a href="gift.html">お土産</a><a href="rental.html">レンタル</a><a href="niijima.html">新島と海</a><a href="eco.html">環境のこと</a><a href="space.html">シェアスペース</a><a href="faq.html">よくある質問</a><a class="lang" href="en/" hreflang="en" lang="en">English</a></nav>
+    <nav class="top__nav" aria-label="メニュー"><a href="gallery.html">ギャラリー</a><a href="gift.html">お土産</a><a href="rental.html">レンタル</a><a href="guide.html">ガイド</a><a href="faq.html">Q&amp;A</a></nav>
+    <div class="top__side"><a class="top__book" href="reserve.html">予約する</a><a class="lang" href="en/" hreflang="en" lang="en">English</a></div>
 </header>
-<section class="hero">
+<section class="hero hero--compact">
     <img class="hero__photo" src="img/hero.jpg" alt="新島の海に沈む夕日と岩の島">
     <div class="hero__inner">
         <p class="hero__place">NIIJIMA ISLAND, TOKYO</p>
@@ -55,6 +56,14 @@
     </div>
     <svg class="hero__wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0,64 C240,120 480,0 720,48 C960,96 1200,24 1440,64 L1440,120 L0,120 Z"></path></svg>
 </section>
+
+<nav class="quick" aria-label="よく使うページ">
+    <a class="quick__main" href="reserve.html">レンタルを予約する</a>
+    <a href="snorkel.html">シュノーケル案内</a>
+    <a href="kids-snorkel.html">子どもと海へ</a>
+    <a href="niijima-otoku.html">新島への行き方</a>
+    <a href="guide.html">記事の一覧</a>
+</nav>
 
 <main>
 <section class="section news" id="news" hidden>
@@ -127,7 +136,6 @@
             <p class="card__more">くわしく見る</p>
         </a>
     </div>
-    <p class="map__link"><a class="btn" href="reserve.html">レンタルを予約する</a> <a class="btn" href="snorkel.html">新島でシュノーケルする方へ</a> <a class="btn" href="niijima-otoku.html">新島への行き方と料金</a></p>
 </section>
 
 <section class="section section--tint">
@@ -181,9 +189,14 @@
 </main>
 
 <footer class="footer">
+    <nav class="footer__map" aria-label="ページ一覧">
+        <div><p class="footer__head">お店</p><ul><li><a href="index.html">ホーム</a></li><li><a href="gallery.html">ギャラリー</a></li><li><a href="gift.html">お土産</a></li><li><a href="space.html">シェアスペース</a></li><li><a href="eco.html">環境のこと</a></li></ul></div>
+        <div><p class="footer__head">新島ガイド</p><ul><li><a href="guide.html">ガイド一覧</a></li><li><a href="snorkel.html">新島でシュノーケル</a></li><li><a href="kids-snorkel.html">子どもとシュノーケル</a></li><li><a href="niijima-otoku.html">新島へお得に行く方法</a></li><li><a href="niijima.html">新島と海のこと</a></li></ul></div>
+        <div><p class="footer__head">レンタル・ご案内</p><ul><li><a href="rental.html">レンタル料金</a></li><li><a href="reserve.html">レンタルを予約する</a></li><li><a href="faq.html">よくある質問</a></li></ul></div>
+    </nav>
     <p class="footer__name">Sol（ソーレ）</p>
     <p>〒100-0402 東京都新島村本村6-1-2</p>
-    <p class="footer__links"><a href="snorkel.html">新島でシュノーケル</a> ／ <a href="https://www.instagram.com/niijima_in_the_sea/" target="_blank" rel="noopener noreferrer">Instagram</a> ／ <a href="https://sol-102669.square.site/" target="_blank" rel="noopener noreferrer">オンラインショップ</a></p>
+    <p class="footer__links"><a href="https://www.instagram.com/niijima_in_the_sea/" target="_blank" rel="noopener noreferrer">Instagram</a> ／ <a href="https://sol-102669.square.site/" target="_blank" rel="noopener noreferrer">オンラインショップ</a></p>
     <p>copyright&copy;2022 Sol</p>
 </footer>
 <script src="umi.js" defer></script><script async src="https://www.instagram.com/embed.js"></script>
