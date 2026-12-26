@@ -388,3 +388,4 @@ main section[id^="sec"] { scroll-margin-top: 7rem; }
 .footer__head { font-weight: 700; opacity: 0.75; }
 
 .about__photo { width: 100%; max-width: 360px; margin: 0 auto; border-radius: 18px; }
+[hidden] { display: none !important; }

@@ -12,6 +12,16 @@
         "source": "/srevice.html",
         "destination": "/service.html",
         "type": 301
+      },
+      {
+        "source": "/shop/index.html",
+        "destination": "/shop/",
+        "type": 301
+      },
+      {
+        "source": "/shop/en/index.html",
+        "destination": "/shop/en/",
+        "type": 301
       }
     ],
     "headers": [

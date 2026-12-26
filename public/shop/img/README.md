@@ -11,3 +11,5 @@
 - 新島と海（niijima.html）: niijima-top.jpg（新島ってどんな島？）、beach-maehama.jpg、beach-habushiura.jpg、beach-mamashita.jpg、niijima-snorkel.jpg（シュノーケルの段）、access.jpg（行き方）
 - 環境のこと（eco.html）: eco-01.jpg 〜 eco-03.jpg
 - シェアスペース（space.html）: space-01.jpg
+
+ページの写真は同じ名前の .webp（軽い形式）を表示しています。写真を差し替えるときは .webp も作り直してください（.jpg はSNSの共有画像に使っています）。

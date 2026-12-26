@@ -82,6 +82,8 @@ const SCRIPT_SRC = document.currentScript ? document.currentScript.src : locatio
   };
 
   if (!document.getElementById("umi-date")) return;
+  const vis = document.getElementById("umi-visibility"); // 透明度は、シートに入っている日だけ出す
+  if (vis) vis.parentElement.hidden = true;
   fetch(new URL("umi.json", SCRIPT_SRC).href, { cache: "no-store" })
     .then(r => (r.ok ? r.json() : {}))
     .then(d => {
@@ -112,6 +114,7 @@ const SCRIPT_SRC = document.currentScript ? document.currentScript.src : locatio
       const last = rows[rows.length - 1]; // 1行目は見出し。いちばん下の行を使う
       const [visibility, comment, commentEn] = last.map(x => (x || "").trim());
       set("visibility", visibility);
+      if (vis && visibility) vis.parentElement.hidden = false;
       set("comment", EN ? commentEn : comment);
     })
     .catch(() => {});
