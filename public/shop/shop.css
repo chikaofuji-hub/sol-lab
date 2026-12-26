@@ -289,6 +289,7 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .form label.check { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 400; }
 .check input { width: 20px; height: 20px; margin-top: 0.35rem; flex: none; }
 .check small { display: block; color: var(--muted); font-size: 0.78rem; }
+#stock-note { white-space: pre-line; }
 .moredates { display: grid; gap: 0.6rem; }
 .moredates:empty { display: none; }
 .moredate { display: flex; gap: 0.8rem; align-items: flex-end; }

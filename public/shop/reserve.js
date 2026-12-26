@@ -53,8 +53,10 @@
     function extraError() {
         const bad = extraInputs.find((i) => i.value && !/^([0-9]|1[0-9]|20)$/.test(i.value));
         if (bad) return '個数は半角の数字（0〜20）で入力してください。';
-        const tent = extraInputs.find((i) => i.dataset.extra === 'tent');
-        return Number(tent.value) > 1 ? '日よけテントは、1つまでです。' : '';
+        const over = extraInputs.find((i) => Number(i.value) > available(i.dataset.extra));
+        if (!over) return '';
+        const id = over.dataset.extra;
+        return `${NAMES[id]}は、${picked().length > 1 ? '選んだ日は' : picked().length ? 'この日は' : '1日'}${available(id)}つまでです。`;
     }
 
     const jstToday = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // お店（日本）の今日
@@ -129,23 +131,39 @@
         return !bad ? '' : values.length > 1 ? `${short(bad)}: ${dateWarn(bad)}` : dateWarn(bad);
     }
     const showDateWarn = () => show($('date-warn'), dateProblem());
-    let tentFull = window.solTent || []; // 日よけテント（在庫1）が予約で埋まっている日
-    function refreshTent() {
-        const input = extraInputs.find((i) => i.dataset.extra === 'tent');
-        const full = picked().filter((v) => tentFull.includes(v));
-        input.disabled = full.length > 0;
-        if (full.length) input.value = '0';
-        const which = picked().length > 1 ? full.map(short).join('・') : 'この日';
-        show($('tent-note'), full.length ? `${which}の日よけテントは、予約で埋まっています。` : '');
+    // 1日に貸せる数（在庫）。ここにない器材は上限なし。お店の設定は下で読み込む
+    const NAMES = { float1: '浮き輪（1,100円）', float2: '浮き輪（1,650円）', holder: '携帯ホルダー', speaker: 'Bluetoothスピーカー', battery: 'モバイルバッテリー', tent: '日よけテント' };
+    let stock = window.solStock || { tent: 1 };
+    let left = window.solLeft || {}; // 予約が入っている日の残りの数
+    const limited = (id) => Object.prototype.hasOwnProperty.call(stock, id);
+    // 選んだ全部の日で借りられる数（上限がなければ Infinity）
+    function available(id) {
+        if (!limited(id)) return Infinity;
+        return Math.min(stock[id], ...picked().map((v) => (left[id] && v in left[id] ? left[id][v] : stock[id])));
     }
-    if (ENDPOINT) {
-        fetch(`${ENDPOINT}?closed=1`).then((r) => r.json()).then((o) => {
-            stopped = o.closed || [];
-            if (o.weekly) schedule = { weekly: o.weekly, days: o.days || {} };
-            tentFull = (o.full && o.full.tent) || [];
-            fillTimes(); showHolidays(); showDateWarn(); refresh();
-        }).catch(() => {});
+    function refreshStock() {
+        const notes = [];
+        extraInputs.forEach((input) => {
+            const id = input.dataset.extra;
+            const none = available(id) <= 0;
+            input.disabled = none;
+            if (!none) return;
+            input.value = '0';
+            const full = picked().filter((v) => left[id] && left[id][v] <= 0);
+            notes.push(stock[id] === 0 ? `${NAMES[id]}は、いまは貸し出していません。` : `${picked().length > 1 ? full.map(short).join('・') : 'この日'}の${NAMES[id]}は、予約で埋まっています。`);
+        });
+        show($('stock-note'), notes.join('\n'));
+        const limits = Object.keys(NAMES).filter((id) => limited(id) && stock[id] > 0).map((id) => `${NAMES[id]} ${stock[id]}つ`);
+        show($('stock-info'), limits.length ? `1日にお貸しできる数: ${limits.join('、')}まで` : '');
     }
+    // お店の設定（止めている日・お休み・在庫）を読み込む
+    const load = () => fetch(`${ENDPOINT}?closed=1`).then((r) => r.json()).then((o) => {
+        stopped = o.closed || [];
+        if (o.weekly) schedule = { weekly: o.weekly, days: o.days || {} };
+        if (o.stock) { stock = o.stock; left = o.left || {}; }
+        fillTimes(); showHolidays(); showDateWarn(); refresh();
+    }).catch(() => {});
+    if (ENDPOINT) load();
     fillTimes();
     showHolidays();
     const setClosed = () => picked().length > 0 && picked()[0] < SET_FROM; // 3点セットの料金が始まる前
@@ -155,6 +173,7 @@
         showDateWarn();
         $('add-date').hidden = dateInputs().length >= MAX_DAYS;
         refresh();
+        show($('extra-err'), extraError());
     }
     $('date').addEventListener('change', onDates);
 
@@ -213,7 +232,7 @@
 
     // 3点セットと単品の重なりを止めて、合計（日数分）を出す
     function refresh() {
-        refreshTent();
+        refreshStock();
         let total = 0;
         [...people.children].forEach((box) => {
             const at = (v) => box.querySelector(`.person__items input[value="${v}"]`);
@@ -345,12 +364,12 @@
             // text/plain で送ると、ブラウザの事前確認（CORS）なしで Apps Script に届く
             const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(d) });
             const out = await res.json();
-            if (out.error === 'tent') { tentFull = [...new Set([...tentFull, ...(out.full || [])])]; refresh(); }
+            if (out.error === 'full' || out.error === 'stock') await load();
             if (!out.ok) throw new Error(out.error || 'error');
             if (window.gtag) gtag('event', 'generate_lead', { form: 'rental_reserve' });
             finish();
         } catch (err) {
-            show(confirmError, err.message === 'tent' ? '日よけテントが予約で埋まりました。「戻って直す」を押して、内容を確かめてください。' : err.message === 'sea' ? SEA : err.message === 'closed' ? OFF : err.message === 'time' ? '受け取りの時間が、この日の貸し出し時間の外です。戻って選び直してください。' : '送れませんでした。時間をおいてもう一度お試しいただくか、InstagramのDMでご連絡ください。');
+            show(confirmError, err.message === 'full' || err.message === 'stock' ? '器材の空きがなくなりました。「戻って直す」を押して、内容を確かめてください。' : err.message === 'sea' ? SEA : err.message === 'closed' ? OFF : err.message === 'time' ? '受け取りの時間が、この日の貸し出し時間の外です。戻って選び直してください。' : '送れませんでした。時間をおいてもう一度お試しいただくか、InstagramのDMでご連絡ください。');
             button.disabled = false;
         }
     });
