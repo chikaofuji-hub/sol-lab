@@ -81,6 +81,10 @@ const SCRIPT_SRC = document.currentScript ? document.currentScript.src : locatio
     dd.after(p);
   };
 
+  // 期間があるお知らせは、data-until の日（日本時間）が過ぎたら隠す
+  document.querySelectorAll("[data-until]").forEach(e => {
+    if (Date.now() >= Date.parse(e.dataset.until + "T00:00:00+09:00") + 86400000) e.hidden = true;
+  });
   if (!document.getElementById("umi-date")) return;
   const vis = document.getElementById("umi-visibility"); // 透明度は、シートに入っている日だけ出す
   if (vis) vis.parentElement.hidden = true;
