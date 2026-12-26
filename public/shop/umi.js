@@ -128,3 +128,16 @@ const SCRIPT_SRC = document.currentScript ? document.currentScript.src : locatio
     })
     .catch(() => {});
 })();
+
+// Instagramの埋め込み枠に、読み上げ用の名前を付ける（見た目は変わらない）
+(function () {
+  var box = document.querySelector('.instagram-media');
+  if (!box || !window.MutationObserver) return;
+  var parent = box.parentNode;
+  var name = document.documentElement.lang === 'en' ? 'Sol on Instagram' : 'SolのInstagram';
+  function label() {
+    parent.querySelectorAll('iframe:not([title])').forEach(function (f) { f.title = name; });
+  }
+  new MutationObserver(label).observe(parent, { childList: true, subtree: true });
+  label();
+})();
