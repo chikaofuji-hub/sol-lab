@@ -8,9 +8,9 @@
     --sea-deep: #0b4f6c;
     --sea-light: #d9f2f8;
     --sand: #fbf6ec;
-    --sun: #e8473f;
+    --sun: #c9342d;
     --text: #2b3a42;
-    --muted: #6b7c85;
+    --muted: #586872;
 }
 
 * { box-sizing: border-box; word-break: keep-all; overflow-wrap: break-word; min-width: 0; }
@@ -61,11 +61,11 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .hero__wave { position: absolute; left: 0; bottom: -1px; width: 100%; height: 90px; fill: var(--teal); z-index: 2; }
 
 /* ===== トップのギャラリー（いちばん目立たせる帯） ===== */
-.feature { background: var(--teal); color: #fff; padding: 3.5rem 1.2rem 4rem; }
+.feature { background: #1a7db0; color: #fff; padding: 3.5rem 1.2rem 4rem; }
 .feature__inner { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: 2.4rem; align-items: center; }
 @media (max-width: 760px) { .feature__inner { grid-template-columns: 1fr; } }
 .feature h2 { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.4; margin: 0.3rem 0 1rem; }
-.feature .eyebrow { color: #fff; opacity: 0.85; }
+.feature .eyebrow { color: #fff; }
 .feature .btn { background: #fff; color: var(--teal-deep); }
 .eyebrow { font-size: 0.8rem; letter-spacing: 0.3em; color: var(--sun); font-weight: 700; }
 
