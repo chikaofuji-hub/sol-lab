@@ -10,6 +10,7 @@
         { id: 'jacket', price: 1100, label: 'ライフジャケット 1,100円' },
         { id: 'boots', price: 880, label: 'フィンブーツ 880円', sub: 'ブーツが必要なフィンをご希望の場合' },
     ];
+    const MAX_DAYS = 14; // 1回の予約で選べる日数（Code.gs と同じにする）
     const EXTRAS = { float1: 1100, float2: 1650, holder: 330, speaker: 1100, battery: 330, tent: 2200 }; // Code.gs と同じにする
     const SIZES = { height: ['身長', 50, 230], weight: ['体重', 8, 200], foot: ['足のサイズ', 12, 35] };
     const $ = (id) => document.getElementById(id);
@@ -51,7 +52,9 @@
     }
     function extraError() {
         const bad = extraInputs.find((i) => i.value && !/^([0-9]|1[0-9]|20)$/.test(i.value));
-        return bad ? '個数は半角の数字（0〜20）で入力してください。' : '';
+        if (bad) return '個数は半角の数字（0〜20）で入力してください。';
+        const tent = extraInputs.find((i) => i.dataset.extra === 'tent');
+        return Number(tent.value) > 1 ? '日よけテントは、1つまでです。' : '';
     }
 
     const jstToday = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // お店（日本）の今日
@@ -78,10 +81,19 @@
         return (schedule.weekly[Number(v.slice(5, 7))] || []).includes(new Date(v + 'T00:00:00').getDay()) ? null : usual(v);
     }
     const OFF = 'この日はお休みです。ほかの日を選んでください。';
+    // 選んだ日（古い順・重なりは1つに）
+    const dateInputs = () => [$('date'), ...$('more-dates').querySelectorAll('input')];
+    const picked = () => [...new Set(dateInputs().map((i) => i.value).filter(Boolean))].sort();
+    const short = (v) => `${Number(v.slice(5, 7))}/${Number(v.slice(8, 10))}`;
+    // 受け取りの時間は毎日同じ。選んだ全部の日で受け取れる時間だけを出す
     function fillTimes() {
-        const v = $('date').value;
-        const own = v && schedule.days[v] && !schedule.days[v].off;
-        const [from, to] = (v && hoursFor(v)) || usual(v || jstToday());
+        const list = picked();
+        const ranges = list.map(hoursFor).filter(Boolean);
+        if (!ranges.length) ranges.push(usual(list[0] || jstToday()));
+        const from = ranges.map((r) => r[0]).reduce((a, b) => (mins(b) > mins(a) ? b : a));
+        const to = ranges.map((r) => r[1]).reduce((a, b) => (mins(b) < mins(a) ? b : a));
+        const own = list.some((v) => schedule.days[v] && !schedule.days[v].off);
+        const differ = ranges.some((r) => r.join() !== ranges[0].join());
         const before = $('time').value;
         $('time').length = 1;
         for (let m = mins(from); m <= mins(to); m += 30) {
@@ -89,7 +101,8 @@
             $('time').add(new Option(t, t));
         }
         $('time').value = [...$('time').options].some((o) => o.value === before) ? before : '';
-        show($('time-note'), own ? `この日の受け取りは ${from}〜${to} です。` : '');
+        const whose = list.length > 1 ? '選んだ日' : 'この日';
+        show($('time-note'), mins(from) > mins(to) ? '選んだ日の受け取りの時間が重なりません。日ごとに分けてお申し込みください。' : own || differ ? `${whose}の受け取りは ${from}〜${to} です。` : '');
     }
     // 「定休日: 木曜日（11・12・1・2月は水・木曜日）」の一文
     function showHolidays() {
@@ -108,23 +121,63 @@
     const SEA = 'この日は受付を停止しています。ほかの日を選んでください。';
     let stopped = window.solClosed || []; // 欠航などで受付を止めている日
     const dateWarn = (v) => (v > $('date').max ? FAR : v && !hoursFor(v) ? OFF : stopped.includes(v) ? SEA : '');
-    const showDateWarn = () => show($('date-warn'), dateWarn($('date').value));
+    // 選んだ日のうち、受けられない日があれば、その理由
+    function dateProblem() {
+        const values = dateInputs().map((i) => i.value).filter(Boolean);
+        if (new Set(values).size !== values.length) return '同じ日が2回選ばれています。';
+        const bad = picked().find(dateWarn);
+        return !bad ? '' : values.length > 1 ? `${short(bad)}: ${dateWarn(bad)}` : dateWarn(bad);
+    }
+    const showDateWarn = () => show($('date-warn'), dateProblem());
+    let tentFull = window.solTent || []; // 日よけテント（在庫1）が予約で埋まっている日
+    function refreshTent() {
+        const input = extraInputs.find((i) => i.dataset.extra === 'tent');
+        const full = picked().filter((v) => tentFull.includes(v));
+        input.disabled = full.length > 0;
+        if (full.length) input.value = '0';
+        const which = picked().length > 1 ? full.map(short).join('・') : 'この日';
+        show($('tent-note'), full.length ? `${which}の日よけテントは、予約で埋まっています。` : '');
+    }
     if (ENDPOINT) {
         fetch(`${ENDPOINT}?closed=1`).then((r) => r.json()).then((o) => {
             stopped = o.closed || [];
             if (o.weekly) schedule = { weekly: o.weekly, days: o.days || {} };
-            fillTimes(); showHolidays(); showDateWarn();
+            tentFull = (o.full && o.full.tent) || [];
+            fillTimes(); showHolidays(); showDateWarn(); refresh();
         }).catch(() => {});
     }
     fillTimes();
     showHolidays();
-    const setClosed = () => $('date').value && $('date').value < SET_FROM; // 3点セットの料金が始まる前
-    $('date').addEventListener('change', () => {
+    const setClosed = () => picked().length > 0 && picked()[0] < SET_FROM; // 3点セットの料金が始まる前
+    function onDates() {
         fillTimes();
         showHolidays();
         showDateWarn();
+        $('add-date').hidden = dateInputs().length >= MAX_DAYS;
         refresh();
-    });
+    }
+    $('date').addEventListener('change', onDates);
+
+    function addDate() {
+        if (dateInputs().length >= MAX_DAYS) return;
+        const row = document.createElement('div');
+        row.className = 'moredate';
+        row.innerHTML = '<label>追加の日<input type="date"></label><button type="button" class="person__del">削除</button>';
+        const input = row.querySelector('input');
+        input.min = $('date').min;
+        input.max = $('date').max;
+        // 次の日を入れておく（お休みや受付停止の日なら、空のまま）
+        const last = picked().pop();
+        if (last) {
+            const next = new Date(Date.parse(`${last}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+            if (!dateWarn(next)) input.value = next;
+        }
+        input.addEventListener('change', onDates);
+        row.querySelector('button').addEventListener('click', () => { row.remove(); onDates(); });
+        $('more-dates').append(row);
+        onDates();
+    }
+    $('add-date').addEventListener('click', addDate);
 
     function addPerson() {
         if (people.children.length >= 10) return;
@@ -158,8 +211,9 @@
         });
     }
 
-    // 3点セットと単品の重なりを止めて、合計を出す
+    // 3点セットと単品の重なりを止めて、合計（日数分）を出す
     function refresh() {
+        refreshTent();
         let total = 0;
         [...people.children].forEach((box) => {
             const at = (v) => box.querySelector(`.person__items input[value="${v}"]`);
@@ -172,6 +226,9 @@
             ITEMS.forEach((i) => { if (at(i.id).checked) total += i.price; });
         });
         extraInputs.forEach((i) => { if (/^\d+$/.test(i.value)) total += EXTRAS[i.dataset.extra] * Math.min(Number(i.value), 20); });
+        const days = picked().length || 1;
+        show($('total-days'), days > 1 && total ? `1日 ${total.toLocaleString('ja-JP')}円 × ${days}日分` : '');
+        total *= days;
         $('total').textContent = `${total.toLocaleString('ja-JP')}円`;
         return total;
     }
@@ -180,8 +237,9 @@
     addPerson();
 
     function collect() {
+        const dates = picked();
         return {
-            date: $('date').value, time: $('time').value,
+            date: $('date').value ? dates[0] : '', dates, time: $('time').value,
             name: $('name').value.trim(), email: $('email').value.trim(), tel: $('tel').value.trim(),
             people: [...people.children].map((box) => {
                 const p = {};
@@ -198,7 +256,7 @@
     function check(d) {
         if (!d.date) return 'ご利用日を選んでください。';
         if (d.date < $('date').min) return 'ご利用日は今日以降を選んでください。';
-        if (dateWarn(d.date)) return dateWarn(d.date);
+        if (dateProblem()) return dateProblem();
         if (!d.time) return '受け取りの時間を選んでください。';
         const field = Object.keys(rules).map(checkField).find(Boolean);
         if (field) return field;
@@ -232,7 +290,8 @@
 
     // 確認画面に出す文
     function summary(d) {
-        const day = new Date(`${d.date}T00:00:00`);
+        const fmt = (v) => { const day = new Date(`${v}T00:00:00`); return `${day.getFullYear()}年${day.getMonth() + 1}月${day.getDate()}日（${'日月火水木金土'[day.getDay()]}）`; };
+        const count = d.dates.length;
         const people = d.people.map((p, i) => {
             const items = p.items.map((id) => ITEMS.find((x) => x.id === id).label.split(' ')[0]).join('・');
             const sizes = [p.height && `身長${p.height}cm`, p.weight && `体重${p.weight}kg`, p.foot && `足${p.foot}cm`].filter(Boolean).join('・');
@@ -240,12 +299,12 @@
         });
         const extras = extraInputs.filter((i) => Number(i.value) > 0).map((i) => `${i.parentElement.textContent.trim()} ×${Number(i.value)}`);
         return [
-            `ご利用日: ${day.getFullYear()}年${day.getMonth() + 1}月${day.getDate()}日（${'日月火水木金土'[day.getDay()]}）${d.time}`,
+            count > 1 ? `ご利用日（${count}日間）: ${d.dates.map(fmt).join('・')}\n受け取り: 各日 ${d.time}（毎日、当日の営業時間中に返却）` : `ご利用日: ${fmt(d.date)}${d.time}`,
             `お名前: ${d.name}`, `メール: ${d.email}`, `電話: ${d.tel}`,
             ...people,
             ...(extras.length ? [`そのほか: ${extras.join('、')}`] : []),
             ...(d.note ? [`ご質問・ご要望: ${d.note}`] : []),
-            `料金（税込・1日）: ${$('total').textContent}`,
+            `料金（税込・${count > 1 ? `${count}日分` : '1日'}）: ${$('total').textContent}`,
         ].join('\n');
     }
 
@@ -286,11 +345,12 @@
             // text/plain で送ると、ブラウザの事前確認（CORS）なしで Apps Script に届く
             const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(d) });
             const out = await res.json();
+            if (out.error === 'tent') { tentFull = [...new Set([...tentFull, ...(out.full || [])])]; refresh(); }
             if (!out.ok) throw new Error(out.error || 'error');
             if (window.gtag) gtag('event', 'generate_lead', { form: 'rental_reserve' });
             finish();
         } catch (err) {
-            show(confirmError, err.message === 'sea' ? SEA : err.message === 'closed' ? OFF : err.message === 'time' ? '受け取りの時間が、この日の貸し出し時間の外です。戻って選び直してください。' : '送れませんでした。時間をおいてもう一度お試しいただくか、InstagramのDMでご連絡ください。');
+            show(confirmError, err.message === 'tent' ? '日よけテントが予約で埋まりました。「戻って直す」を押して、内容を確かめてください。' : err.message === 'sea' ? SEA : err.message === 'closed' ? OFF : err.message === 'time' ? '受け取りの時間が、この日の貸し出し時間の外です。戻って選び直してください。' : '送れませんでした。時間をおいてもう一度お試しいただくか、InstagramのDMでご連絡ください。');
             button.disabled = false;
         }
     });
