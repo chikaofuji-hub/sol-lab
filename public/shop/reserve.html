@@ -46,7 +46,7 @@
             <label>ご利用日<span class="req">必須</span><input type="date" id="date" name="date" required></label>
             <div id="more-dates" class="moredates"></div>
             <button type="button" class="btn btn--sub" id="add-date">別の日も追加する</button>
-            <p class="form__privacy">ご利用日は、2ヶ月先まで選べます。複数日の場合は、料金が日数分になります。毎日その日の営業時間中に返却し、翌日にあらためてお受け取りください。</p>
+            <p class="form__privacy">ご利用日は、2ヶ月先まで選べます。複数日の場合は、料金が日数分になります。続けて借りる間は毎日の返却は不要で、最終日の営業時間中に返却してください。日にちが空く場合は、空く前の日にいったん返却をお願いします。</p>
             <p class="form__privacy" id="holiday-note" hidden></p>
             <p class="form__warn" id="date-warn" role="alert" hidden></p>
             <label>受け取りの時間<span class="req">必須</span><select id="time" name="time" required><option value="">選んでください</option></select></label>
@@ -104,7 +104,7 @@
 
         <label class="form__trap" aria-hidden="true">この欄は入力しないでください<input type="text" id="website" tabindex="-1" autocomplete="off"></label>
         <div class="total"><p>料金（税込）</p><p class="total__price" id="total" aria-live="polite">0円</p><p class="form__privacy" id="total-days" hidden></p></div>
-        <p class="form__privacy"><strong>レンタル料金は、いずれも1日の料金です。当日の営業時間中に必ず返却してください。</strong></p>
+        <p class="form__privacy"><strong>レンタル料金は、いずれも1日の料金です。当日の営業時間中に必ず返却してください（続けて複数日ご利用の場合は、最終日の営業時間中）。</strong></p>
         <p class="form__warn">【ご注意】当日のキャンセルはできません。</p>
         <p class="form__privacy">お申し込みの時点では、お支払いはありません。お支払いはSquareの画面で行います。カード番号はお店に残りません。</p>
         <p class="form__privacy">入力いただいた内容は、予約の確認と当日の連絡、サイズ合わせにだけ使います。身長・体重・足のサイズは、ご利用日の30日後に削除します。</p>

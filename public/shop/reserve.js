@@ -311,6 +311,14 @@
     function summary(d) {
         const fmt = (v) => { const day = new Date(`${v}T00:00:00`); return `${day.getFullYear()}年${day.getMonth() + 1}月${day.getDate()}日（${'日月火水木金土'[day.getDay()]}）`; };
         const count = d.dates.length;
+        // 日にちが続くところをまとめる。続けて借りる間は返却せず、最後の日に返却する
+        const runs = d.dates.reduce((list, v) => {
+            const run = list[list.length - 1];
+            if (run && Date.parse(v) - Date.parse(run[run.length - 1]) === 24 * 3600000) run.push(v);
+            else list.push([v]);
+            return list;
+        }, []);
+        const plan = runs.map((r) => `受け取り: ${fmt(r[0])}${d.time}\n返却: ${r.length > 1 ? `${fmt(r[r.length - 1])}の` : '当日の'}営業時間中`).join('\n');
         const people = d.people.map((p, i) => {
             const items = p.items.map((id) => ITEMS.find((x) => x.id === id).label.split(' ')[0]).join('・');
             const sizes = [p.height && `身長${p.height}cm`, p.weight && `体重${p.weight}kg`, p.foot && `足${p.foot}cm`].filter(Boolean).join('・');
@@ -318,7 +326,7 @@
         });
         const extras = extraInputs.filter((i) => Number(i.value) > 0).map((i) => `${i.parentElement.textContent.trim()} ×${Number(i.value)}`);
         return [
-            count > 1 ? `ご利用日（${count}日間）: ${d.dates.map(fmt).join('・')}\n受け取り: 各日 ${d.time}（毎日、当日の営業時間中に返却）` : `ご利用日: ${fmt(d.date)}${d.time}`,
+            count > 1 ? `ご利用日（${count}日間）: ${d.dates.map(fmt).join('・')}\n${plan}` : `ご利用日: ${fmt(d.date)}${d.time}`,
             `お名前: ${d.name}`, `メール: ${d.email}`, `電話: ${d.tel}`,
             ...people,
             ...(extras.length ? [`そのほか: ${extras.join('、')}`] : []),
