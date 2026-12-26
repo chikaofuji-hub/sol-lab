@@ -232,6 +232,8 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
 /* セクションの見出しの下の一文 */
 .section__lead { text-align: center; max-width: 640px; margin: -0.6rem auto 1.6rem; color: var(--sea-deep); }
+/* ボタンの下に続けるときは、重ならないように間をあける */
+.map__link + .section__lead { margin-top: 1.1rem; }
 
 /* 囲みのお知らせ */
 .note-box { background: var(--sea-light); border-radius: 12px; padding: 0.7rem 1rem; margin-top: 1.4rem; margin-bottom: 1.4rem; font-weight: 700; color: var(--teal-deep); }
