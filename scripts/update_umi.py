@@ -9,6 +9,7 @@
 取れなかった項目は書きません（ページには「—」のまま出ます）。
 """
 import json
+import re
 import sys
 import unicodedata
 import urllib.request
@@ -50,58 +51,95 @@ def forecast():
 
 # 気象庁の天気のことば → 英語（よく出る言い方だけ。ほかのことばが入っていたら英語にしない）
 SKY = {"晴れ": "sunny", "くもり": "cloudy", "雨": "rain", "雪": "snow", "みぞれ": "sleet",
-       "大雨": "heavy rain", "雷雨": "thunderstorms", "霧": "fog"}
+       "大雨": "heavy rain", "雷雨": "thunderstorms", "霧": "fog",
+       "雨か雪": "rain or snow", "雪か雨": "snow or rain", "雨か雷雨": "rain or thunderstorms"}
 WHEN = {"朝": "in the morning", "昼前": "in the late morning", "昼頃": "around noon",
         "昼過ぎ": "in the afternoon", "夕方": "in the evening", "夜": "at night",
         "夜のはじめ頃": "in the early evening", "夜遅く": "late at night",
         "明け方": "early in the morning", "未明": "before dawn", "日中": "during the day"}
-SKIP = {"から", "で", "を伴い", "を伴う", "激しく", "降る", "では", "は", "ところ", "強く"}
+SKIP = {"で", "では", "は", "ところ"}
+ISLANDS = {"伊豆大島": "Oshima", "大島": "Oshima", "利島": "Toshima", "新島": "Niijima",
+           "式根島": "Shikinejima", "神津島": "Kozushima"}
 
 
 def weather_en(text):
-    parts, how, when, local = [], None, None, False
+    """例: くもり 所により 雨か雪 で 雷を伴う → Cloudy, rain or snow with thunder in places"""
+    parts = []  # [天気, うしろに付ける言い方（場所・時間）]
+    how = when = None
+    local = thunder = heavy = very = False
+
+    def tail():
+        return (" in places" if local else "") + (f" {when}" if when else "")
+
+    def shower():
+        """「雷を伴い」「激しく降る」をまとめる。時間や場所が残っていればそこの話、なければ直前の天気の話。"""
+        nonlocal when, local, thunder, heavy, very
+        if not (thunder or heavy):
+            return
+        if heavy or local or when or not parts:
+            word = (("very " if very else "") + "heavy rain") if heavy else "thunder"
+            if heavy and thunder:
+                word += " with thunder"
+            parts.append([word, tail()])
+            when, local = None, False
+        else:
+            parts[-1][0] += " with thunder"
+        thunder = heavy = very = False
+
     for t in text.split():
-        if t in SKY or t == "雷":
-            word = "thunder" if t == "雷" else SKY[t]
-            if not parts:
-                phrase = word
-            elif local:
-                phrase = f"{word} in places"
-            elif t == "雷":
-                phrase = "with thunder"
-            elif how == "時々":
-                phrase = f"{word} at times"
-            elif how == "一時":
-                phrase = f"{word} for a while"
-            elif how in ("後", "のち"):
-                phrase = f"{word} later"
-            else:
-                phrase = word
-            if when and not local:
-                phrase = f"{word} {when}"
-            parts.append(phrase)
+        if t in SKY:
+            shower()
+            word = SKY[t]
+            if parts and how in ("後", "のち"):
+                word += " later"
+            elif parts and how == "時々":
+                word += " at times"
+            elif parts and how == "一時":
+                word += " for a while"
+            parts.append([word, tail()])
             how = when = None
+            local = False
         elif t in ("時々", "一時", "後", "のち"):
             how = t
         elif t in WHEN:
-            when = WHEN[t]
+            if when and when.startswith("from "):
+                when += " to " + re.sub(r"^(in|at|around|during) ", "", WHEN[t])
+            else:
+                when = WHEN[t]
+        elif t in ("まで", "から") and when:
+            if not when.startswith("from "):
+                bare = re.sub(r"^(in|at|around|during) ", "", when)
+                when = ("until " if t == "まで" else "from ") + bare
         elif t == "所により":
+            shower()
             local = True
-        elif t in SKIP:
+        elif t in ("雷", "雷を伴う", "雷を伴い"):
+            thunder = True
+        elif t == "非常に":
+            very = True
+        elif t in ("激しく", "強く"):
+            heavy = True
+        elif t == "降る":
+            shower()
+        elif t in SKIP or t in ("を伴う", "を伴い"):
             continue
         else:
             return None
+    shower()
     if not parts:
         return None
-    s = ", ".join(dict.fromkeys(parts))
-    return s[:1].upper() + s[1:]
+    out = ", ".join(dict.fromkeys(w + where for w, where in parts))
+    return out[:1].upper() + out[1:]
 
 
 def wave_en(text):
-    import re
-    s = text.replace("メートル", " m").replace("うねりを伴う", ", with swell")
-    s = s.replace("後", ", then ").replace("時々", ", occasionally ").replace("一時", ", at times ")
-    s = re.sub(r"\s+", " ", s).replace(" ,", ",").strip(" ,")
+    """例: 2.5メートル後2メートルただし新島では3メートル → 2.5 m, then 2 m; on Niijima 3 m"""
+    s = text
+    for ja, en in ISLANDS.items():
+        s = s.replace(f"ただし{ja}では", f"; on {en} ")
+    s = s.replace("メートル", " m").replace("うねりを伴う", ", with swell ").replace("後", ", then ")
+    s = s.replace("時々", ", occasionally ").replace("一時", ", at times ").replace("から", " to ")
+    s = re.sub(r"\s+", " ", s).replace(" ,", ",").replace(" ;", ";").strip(" ,")
     if re.search(r"[^\x00-\x7f]", s):
         return None
     return s
@@ -147,7 +185,12 @@ def previous_forecast(today):
     if src.get("date") != yday:
         return {}
     keys = ("weather", "weather_en", "wave", "wave_en")
-    return {"date": yday, **{k: src[k] for k in keys if src.get(k)}}
+    out = {"date": yday, **{k: src[k] for k in keys if src.get(k)}}
+    for key, translate in (("weather", weather_en), ("wave", wave_en)):
+        en = translate(out[key]) if out.get(key) else None
+        if en:
+            out[key + "_en"] = en
+    return out
 
 
 def main():

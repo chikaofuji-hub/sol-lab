@@ -1,5 +1,4 @@
 @charset "utf-8";
-@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
 
 /* 色はここでまとめて変えられます（--teal と --sun はロゴのソーダとさくらんぼの色） */
 :root {
@@ -388,3 +387,4 @@ main section[id^="sec"] { scroll-margin-top: 7rem; }
 .footer__map a { display: inline-block; padding: 0.3rem 0; text-decoration: none; }
 .footer__head { font-weight: 700; opacity: 0.75; }
 
+.about__photo { width: 100%; max-width: 360px; margin: 0 auto; border-radius: 18px; }
