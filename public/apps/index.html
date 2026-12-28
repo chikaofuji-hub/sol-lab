@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Sol Apps リンク集</title>
+    <meta name="description" content="新島で作って運営しているWebアプリとサービスのリンク集。モヤイくじ、島のスポットワーク、来島者ダッシュボード、sol-lab.jp。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f2fbfa;
+        --bg-grad-1: #d5f3f0;
+        --bg-grad-2: #edfcfb;
+        --surface: #ffffff;
+        --surface-hover: #f2fbfa;
+        --ink: #333333;
+        --ink-2: #5a6663;
+        --ink-3: #84a39e;
+        --line: #cfeeea;
+        --sun: #0f8577;
+        --sun-soft: #e0f4f2;
+        --sea: #2bb8ad;
+        --shadow: 0 1px 2px rgba(18,80,72,.05), 0 10px 28px -18px rgba(18,80,72,.28);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #06201d;
+          --bg-grad-1: #0b2f2b;
+          --bg-grad-2: #06201d;
+          --surface: #0d2b28;
+          --surface-hover: #123632;
+          --ink: #eafaf7;
+          --ink-2: #a7c8c2;
+          --ink-3: #6d938c;
+          --line: #1c453f;
+          --sun: #4fd8ca;
+          --sun-soft: #10322e;
+          --sea: #3fd3c6;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px -18px rgba(0,0,0,.7);
+          color-scheme: dark;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(720px 340px at 85% -60px, var(--bg-grad-1), transparent 70%),
+          linear-gradient(180deg, var(--bg-grad-1) 0, var(--bg) 260px),
+          var(--bg);
+        line-height: 1.6;
+      }
+      a { color: inherit; }
+      :focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; border-radius: 8px; }
+
+      .wrap { max-width: 600px; margin: 0 auto; padding: 40px 20px 8px; }
+
+      /* ---------- Header ---------- */
+      .profile { text-align: center; }
+      .mark {
+        width: 84px; height: 84px; margin: 0 auto 16px;
+        border-radius: 26px;
+        background: linear-gradient(145deg, #4cc9bd, #2bb8ad);
+        display: grid; place-items: center;
+        box-shadow: 0 14px 28px -12px rgba(43,184,173,.55);
+      }
+      .mark svg { width: 52px; height: 52px; }
+      h1 {
+        font-family: "Zen Maru Gothic", "Zen Kaku Gothic New", sans-serif;
+        font-size: 1.9rem; font-weight: 900; letter-spacing: .02em;
+        margin: 0 0 6px; line-height: 1.25;
+      }
+      .profile .lead {
+        margin: 0 auto; max-width: 30em;
+        color: var(--ink-2); font-size: .95rem; font-weight: 500;
+      }
+      .profile .place {
+        display: inline-flex; align-items: center; gap: 6px;
+        margin-top: 14px; padding: 5px 13px;
+        border: 1px solid var(--line); border-radius: 999px;
+        background: var(--surface);
+        font-size: .8rem; font-weight: 700; color: var(--ink-2);
+      }
+      .profile .place svg { width: 14px; height: 14px; color: var(--sun); flex: none; }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 36px; }
+      .sec-head { display: flex; align-items: baseline; gap: 10px; margin: 0 2px 12px; }
+      .sec-head h2 {
+        font-size: .98rem; font-weight: 900; letter-spacing: .04em; margin: 0;
+      }
+      .sec-head .en {
+        font-size: .72rem; font-weight: 700; letter-spacing: .14em;
+        color: var(--ink-3); text-transform: uppercase;
+      }
+      .sec-head::after { content: ""; flex: 1; height: 1px; background: var(--line); align-self: center; }
+
+      .cards { display: grid; gap: 12px; }
+
+      /* ---------- Link card ---------- */
+      .card {
+        display: flex; align-items: center; gap: 15px;
+        padding: 16px 16px 16px 15px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        text-decoration: none;
+        box-shadow: var(--shadow);
+        min-height: 84px;
+        transition: background .15s ease, transform .15s ease, border-color .15s ease;
+      }
+      .card:hover { background: var(--surface-hover); transform: translateY(-1px); }
+      .card:active { transform: translateY(0); }
+      @media (prefers-reduced-motion: reduce) {
+        .card { transition: none; }
+        .card:hover { transform: none; }
+      }
+      .tile {
+        width: 54px; height: 54px; flex: none;
+        border-radius: 16px;
+        display: grid; place-items: center;
+        background: var(--tile-bg);
+        color: var(--tile-fg);
+      }
+      .tile svg { width: 30px; height: 30px; }
+      .body { flex: 1; min-width: 0; }
+      .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .title { font-weight: 900; font-size: 1.02rem; line-height: 1.35; }
+      .badge {
+        font-size: .68rem; font-weight: 700; letter-spacing: .03em;
+        padding: 2px 8px; border-radius: 999px;
+        background: var(--sun-soft); color: var(--sun);
+        white-space: nowrap;
+      }
+      .badge.neutral { background: transparent; border: 1px solid var(--line); color: var(--ink-2); }
+      .desc { color: var(--ink-2); font-size: .85rem; font-weight: 500; margin-top: 2px; line-height: 1.55; }
+      .host { color: var(--ink-3); font-size: .74rem; font-weight: 700; margin-top: 3px; letter-spacing: .01em; }
+      .arrow { flex: none; color: var(--ink-3); display: grid; place-items: center; width: 28px; height: 28px; }
+      .arrow svg { width: 18px; height: 18px; }
+
+      /* per-app tile colors */
+      .t-moyai    { --tile-bg: #e0f4f2; --tile-fg: #0e8a76; }
+      .t-work     { --tile-bg: #d5f3f0; --tile-fg: #0a6d60; }
+      .t-dash     { --tile-bg: #e1f3fc; --tile-fg: #0f7fb8; }
+      .t-sollab   { --tile-bg: #cfeeea; --tile-fg: #128a7c; }
+      @media (prefers-color-scheme: dark) {
+        .t-moyai    { --tile-bg: #10332e; --tile-fg: #4fe0cf; }
+        .t-work     { --tile-bg: #0d2b28; --tile-fg: #35c4b2; }
+        .t-dash     { --tile-bg: #0c2a3d; --tile-fg: #5cc3f0; }
+        .t-sollab   { --tile-bg: #123b35; --tile-fg: #7fe6da; }
+      }
+
+      footer {
+        margin-top: 44px; padding: 22px 4px 30px;
+        border-top: 1px solid var(--line);
+        text-align: center; color: var(--ink-3);
+        font-size: .8rem; font-weight: 500;
+      }
+      footer .fname { font-weight: 900; color: var(--ink-2); }
+      footer p { margin: 4px 0; }
+
+      @media (max-width: 420px) {
+        .wrap { padding: 30px 16px 8px; }
+        h1 { font-size: 1.65rem; }
+        .card { padding: 14px 13px; gap: 12px; border-radius: 18px; }
+        .tile { width: 48px; height: 48px; border-radius: 14px; }
+        .tile svg { width: 26px; height: 26px; }
+        .title { font-size: .97rem; }
+        .desc { font-size: .82rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="profile">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="26" r="10" fill="#fff"/>
+            <g stroke="#fff" stroke-width="3.4" stroke-linecap="round">
+              <path d="M24 6v5"/><path d="M10.5 12.5l3.5 3.5"/><path d="M37.5 12.5L34 16"/>
+              <path d="M5 26h5.5"/><path d="M37.5 26H43"/>
+            </g>
+            <path d="M10 42c3.5-2.4 7-2.4 10.5 0 3.5 2.4 7 2.4 10.5 0 2.4-1.6 4.8-2 7-.9" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1>Sol Apps</h1>
+        <p class="lead">新島で作って、運営しているWebアプリとサービスのリンク集です。あそべるものから、島の暮らしと仕事に役立つものまで。</p>
+        <span class="place">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          東京都・新島村（伊豆諸島）
+        </span>
+      </header>
+
+      <main>
+        <section aria-labelledby="sec-play">
+          <div class="sec-head">
+            <h2 id="sec-play">あそぶ</h2>
+            <span class="en">Play</span>
+          </div>
+          <div class="cards">
+
+            <a class="card" href="https://moyai-kuji.web.app" target="_blank" rel="noopener">
+              <span class="tile t-moyai" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                  <path d="M11 3.5h10l1.6 3.2c2 .7 3.4 2.6 3.4 5 0 2-1 3.8-2.6 4.9L24.5 29H7.5l1.1-12.4C7 15.5 6 13.7 6 11.7c0-2.4 1.4-4.3 3.4-5L11 3.5Z"/>
+                  <circle cx="12.4" cy="11.6" r="1.5" fill="var(--tile-bg)"/>
+                  <circle cx="19.6" cy="11.6" r="1.5" fill="var(--tile-bg)"/>
+                  <path d="M12.6 16.4c1 .8 2.2 1.2 3.4 1.2s2.4-.4 3.4-1.2" stroke="var(--tile-bg)" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+                </svg>
+              </span>
+              <span class="body">
+                <span class="title-row">
+                  <span class="title">新島モヤイくじ</span>
+                  <span class="badge">無料・登録なし</span>
+                </span>
+                <span class="desc" style="display:block">島の公式マップに載っている31体のモヤイ像から、今日の1体を引く運試しくじ。</span>
+                <span class="host" style="display:block">moyai-kuji.web.app</span>
+              </span>
+              <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+            </a>
+
+          </div>
+        </section>
+
+        <section aria-labelledby="sec-island">
+          <div class="sec-head">
+            <h2 id="sec-island">島の暮らし</h2>
+            <span class="en">Island Life</span>
+          </div>
+          <div class="cards">
+
+            <a class="card" href="https://otetsudai.soldiving.com" target="_blank" rel="noopener">
+              <span class="tile t-work" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11.5 10V8a3 3 0 0 1 3-3h3a3 3 0 0 1 3 3v2"/>
+                  <rect x="4.5" y="10" width="23" height="15" rx="3"/>
+                  <path d="M4.5 16.5h23M16 15.2v2.6"/>
+                </svg>
+              </span>
+              <span class="body">
+                <span class="title-row">
+                  <span class="title">島のスポットワーク・お手伝い</span>
+                  <span class="badge">無料</span>
+                </span>
+                <span class="desc" style="display:block">新島の「ちょっと手伝ってほしい」と「空いた時間に働きたい」をつなぐマッチングサービス。</span>
+                <span class="host" style="display:block">otetsudai.soldiving.com</span>
+              </span>
+              <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <a class="card" href="https://sol-lab.jp/shop/" target="_blank" rel="noopener">
+              <span class="tile t-sollab" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <circle cx="24" cy="26" r="10" fill="currentColor"/>
+                  <g stroke="currentColor" stroke-width="3.4" stroke-linecap="round">
+                    <path d="M24 6v5"/><path d="M10.5 12.5l3.5 3.5"/><path d="M37.5 12.5L34 16"/>
+                    <path d="M5 26h5.5"/><path d="M37.5 26H43"/>
+                  </g>
+                  <path d="M10 42c3.5-2.4 7-2.4 10.5 0 3.5 2.4 7 2.4 10.5 0 2.4-1.6 4.8-2 7-.9" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="body">
+                <span class="title-row">
+                  <span class="title">店舗SOL</span>
+                </span>
+                <span class="desc" style="display:block">店舗SOLの公式サイト。お店の情報はこちら。</span>
+                <span class="host" style="display:block">sol-lab.jp/shop/</span>
+              </span>
+              <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+            </a>
+
+          </div>
+        </section>
+
+        <section aria-labelledby="sec-biz">
+          <div class="sec-head">
+            <h2 id="sec-biz">事業者向け</h2>
+            <span class="en">Business</span>
+          </div>
+          <div class="cards">
+
+            <a class="card" href="https://niijima-visitors.web.app" target="_blank" rel="noopener">
+              <span class="tile t-dash" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M6 26.5h20"/>
+                  <path d="M9.5 26.5v-7M16 26.5V12M22.5 26.5V16.5"/>
+                  <path d="M8.5 12.5 14 8l3.5 3L23 6.5" stroke-linejoin="round"/>
+                  <path d="M19.4 6.3h3.8v3.8" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="body">
+                <span class="title-row">
+                  <span class="title">来島者ダッシュボード</span>
+                  <span class="badge neutral">ログインが必要</span>
+                </span>
+                <span class="desc" style="display:block">新島の来島者数・在島者数の予測と実績、売上を島の事業者で共有するダッシュボード。</span>
+                <span class="host" style="display:block">niijima-visitors.web.app</span>
+              </span>
+              <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+            </a>
+
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <p><span class="fname">Sol Apps</span> — 新島から作る、小さなWebサービスたち</p>
+        <p>© 店舗SOL</p>
+      </footer>
+
+    </div>
+  </body>
+</html>
