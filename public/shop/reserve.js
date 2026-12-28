@@ -196,6 +196,30 @@
         show($('extra-err'), extraError());
     }
     $('date').addEventListener('change', onDates);
+    // 日付の欄はブラウザの言語で出る（日本語のブラウザでは「年/月/日」）。英語のページでは、上に英語の表示を重ねる
+    function dressDate(input) {
+        if (!EN) return;
+        const box = document.createElement('span');
+        const text = document.createElement('span');
+        box.className = 'datebox';
+        text.className = 'datebox__text';
+        text.setAttribute('aria-hidden', 'true');
+        input.before(box);
+        box.append(input, text);
+        const paint = () => {
+            const d = input.value && new Date(`${input.value}T00:00:00`);
+            text.textContent = d ? `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : 'Select a date';
+        };
+        input.addEventListener('input', paint);
+        input.addEventListener('change', paint);
+        input.addEventListener('click', () => { try { input.showPicker(); } catch (e) { /* 使えないブラウザでは、そのまま */ } });
+        // キーボードで打つときは、もとの表示を見せる
+        input.addEventListener('keydown', (e) => { if (/^(\d|Arrow(Up|Down))$/.test(e.key)) box.classList.add('datebox--typing'); });
+        input.addEventListener('blur', () => { box.classList.remove('datebox--typing'); paint(); });
+        window.addEventListener('pageshow', paint); // 戻るボタンで欄の中身が戻ったとき
+        paint();
+    }
+    dressDate($('date'));
 
     function addDate() {
         if (dateInputs().length >= MAX_DAYS) return;
@@ -212,6 +236,7 @@
             if (!dateWarn(next)) input.value = next;
         }
         input.addEventListener('change', onDates);
+        dressDate(input);
         row.querySelector('button').addEventListener('click', () => { row.remove(); onDates(); });
         $('more-dates').append(row);
         onDates();

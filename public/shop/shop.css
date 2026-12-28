@@ -291,6 +291,11 @@ a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .check input { width: 20px; height: 20px; margin-top: 0.35rem; flex: none; }
 .check small { display: block; color: var(--muted); font-size: 0.78rem; }
 #stock-note { white-space: pre-line; }
+.datebox { display: block; position: relative; }
+.datebox__text { position: absolute; left: 0.9rem; top: 0.3rem; bottom: 0; display: flex; align-items: center; font-size: 16px; font-weight: 400; color: var(--text); pointer-events: none; }
+.form .datebox:not(.datebox--typing) input { color: transparent; }
+.datebox:not(.datebox--typing) input::-webkit-datetime-edit { visibility: hidden; }
+.datebox--typing .datebox__text { display: none; }
 .moredates { display: grid; gap: 0.6rem; }
 .moredates:empty { display: none; }
 .moredate { display: flex; gap: 0.8rem; align-items: flex-end; }
