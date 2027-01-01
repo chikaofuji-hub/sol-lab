@@ -325,7 +325,9 @@
         if (!d.time) return t('受け取りの時間を選んでください。', 'Please choose a pick-up time.');
         const field = Object.keys(rules).map(checkField).find(Boolean);
         if (field) return field;
+        const tent = d.extras.some((x) => x.id === 'tent');
         for (const [i, p] of d.people.entries()) {
+            if (tent && !p.items.length && !p.height && !p.weight && !p.foot) continue; // テントだけの申し込み
             const who = t(`${i + 1}人目の`, `Person ${i + 1}: `);
             if (!p.items.length) return t(`${who}借りるものを選んでください。`, `${who}please choose what to rent.`);
             const bad = Object.keys(SIZES).map((k) => sizeError(k, p[k])).find(Boolean);
@@ -388,6 +390,7 @@
         const msg = check(d);
         show(error, msg);
         if (msg) return;
+        d.people = d.people.filter((p) => p.items.length);
         pending = d;
         refresh();
         $('confirm-detail').textContent = summary(d);
